@@ -1,0 +1,276 @@
+@startuml Vehicle_Management_System_Interface_Class_Diagram
+
+' A4 Portrait Configuration - Enhanced Visibility
+skinparam dpi 150
+skinparam pageMargin 15
+skinparam padding 5
+skinparam nodesep 80
+skinparam ranksep 100
+skinparam shadowing true
+skinparam roundcorner 8
+
+title University of Kelaniya - Vehicle Management System\nInterface Class Diagram (Hierarchical)
+
+' Font sizes optimized for readability
+skinparam defaultFontSize 11
+skinparam classFontSize 12
+skinparam classAttributeFontSize 10
+skinparam arrowThickness 1.5
+
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+
+skinparam class {
+    BackgroundColor<<interface>> #E8F4F8
+    BorderColor<<interface>> #1976D2
+    BorderThickness<<interface>> 2
+    BackgroundColor<<abstract>> #FFE4B5
+    BorderColor<<abstract>> #FF8C00
+    BorderThickness<<abstract>> 2
+    BackgroundColor #FFF8DC
+    BorderColor #F57C00
+    BorderThickness 2
+    FontStyle bold
+    ArrowColor #333333
+}
+
+' ==================== CLEAR SEPARATION WITH PACKAGES ====================
+
+package "Core Interfaces" {
+    interface IAuthenticatable <<interface>> 
+    interface IDashboardView <<interface>>
+}
+
+package "Management Interfaces" {
+    interface IVehicleManageable <<interface>>
+    interface IDriverManageable <<interface>>
+    interface IReservationManageable <<interface>>
+}
+
+package "Workflow Interfaces" {
+    interface IApprovable <<interface>>
+    interface IMaintenanceManageable <<interface>>
+    interface IReportable <<interface>>
+    interface INotifiable <<interface>>
+}
+
+' ==================== Core Interfaces ====================
+
+interface IAuthenticatable <<interface>> {
+    + login(email, password): Boolean
+    + logout(): void
+    + validateSession(): Boolean
+}
+
+interface IDashboardView <<interface>> {
+    + loadDashboard(): void
+    + displayStats(): void
+    + refreshData(): void
+}
+
+interface IVehicleManageable <<interface>> {
+    + addVehicle(vehicle): Boolean
+    + updateVehicle(id, details): Boolean
+    + getVehicleList(): Vehicle[]
+}
+
+interface IDriverManageable <<interface>> {
+    + addDriver(driver): Boolean
+    + updateDriver(id, details): Boolean
+    + getDriverList(): Driver[]
+}
+
+interface IReservationManageable <<interface>> {
+    + createReservation(reservation): Boolean
+    + cancelReservation(id): Boolean
+    + getReservationHistory(): Reservation[]
+}
+
+interface IApprovable <<interface>> {
+    + approveRequest(id): Boolean
+    + rejectRequest(id, reason): Boolean
+    + viewPendingApprovals(): Reservation[]
+}
+
+interface INotifiable <<interface>> {
+    + sendNotification(userId, message): Boolean
+    + sendEmail(email, subject, body): Boolean
+}
+
+interface IMaintenanceManageable <<interface>> {
+    + scheduleService(vehicleId, date): Boolean
+    + getMaintenanceHistory(vehicleId): Maintenance[]
+}
+
+interface IReportable <<interface>> {
+    + generateReport(type, dates): Report
+    + getUsageStatistics(): Statistics
+}
+
+interface IUserManageable <<interface>> {
+    + createUser(user): Boolean
+    + deleteUser(userId): Boolean
+    + updateUserRole(userId, role): Boolean
+}
+
+' ==================== User Hierarchy ====================
+
+package "User Hierarchy" {
+    abstract class User <<abstract>> {
+        # userId: String
+        # email: String
+        # role: String
+        + getProfile(): UserProfile
+        + updateProfile(data): Boolean
+        + changePassword(oldPass, newPass): Boolean
+    }
+    
+    class Admin {
+        - adminId: String
+        - accessLevel: String
+        + manageSystem(): void
+    }
+    
+    class Lecturer {
+        - lecturerId: String
+        - department: String
+        - employeeId: String
+        + requestVehicle(): Boolean
+    }
+    
+    class HOD {
+        - hodId: String
+        - department: String
+        - approvalLevel: Integer
+        + approveRequests(): void
+    }
+    
+    class Dean {
+        - deanId: String
+        - faculty: String
+        - approvalLevel: Integer
+        + reviewApprovals(): void
+    }
+    
+    class SAR {
+        - sarId: String
+        - office: String
+        - responsibilities: String
+        + manageVehicles(): void
+    }
+    
+    class Registrar {
+        - registrarId: String
+        - office: String
+        - approvalLevel: Integer
+        + finalizeApproval(): void
+    }
+    
+    ' Inheritance relationships - All roles extend User
+    Admin -up-|> User
+    Lecturer -up-|> User
+    HOD -up-|> User
+    Dean -up-|> User
+    SAR -up-|> User
+    Registrar -up-|> User
+}
+
+package "Domain Model" {
+    class Vehicle {
+        - vehicleId: String
+        - registrationNumber: String
+        - status: String
+        + updateStatus(status): Boolean
+        + getAvailability(): Boolean
+    }
+    
+    class Reservation {
+        - reservationId: String
+        - departureDate: Date
+        - status: String
+        + approve(): Boolean
+        + cancel(): Boolean
+    }
+    
+    class Maintenance {
+        - maintenanceId: String
+        - scheduledDate: Date
+        - cost: Double
+        + schedule(): Boolean
+        + complete(): Boolean
+    }
+}
+
+' ==================== RELATIONSHIPS ====================
+
+' User class implements authentication for all
+User .up.|> IAuthenticatable
+
+' All role classes implement their specific interfaces
+Admin .left.|> IDashboardView
+Admin .up.|> IVehicleManageable
+Admin .up.|> IDriverManageable
+Admin .up.|> IMaintenanceManageable
+Admin .up.|> IReportable
+Admin .up.|> INotifiable
+Admin .up.|> IUserManageable
+
+Lecturer .left.|> IDashboardView
+Lecturer .up.|> IReservationManageable
+
+HOD .left.|> IDashboardView
+HOD .right.|> IApprovable
+HOD .up.|> IReportable
+
+Dean .left.|> IDashboardView
+Dean .right.|> IApprovable
+Dean .up.|> IReportable
+
+SAR .left.|> IDashboardView
+SAR .right.|> IVehicleManageable
+SAR .right.|> IDriverManageable
+SAR .up.|> IApprovable
+
+Registrar .left.|> IDashboardView
+Registrar .right.|> IVehicleManageable
+Registrar .right.|> IDriverManageable
+Registrar .up.|> IApprovable
+Registrar .left.|> IReportable
+
+' Domain relationships
+Vehicle ..> IVehicleManageable : managed by
+Reservation ..> IReservationManageable : created by
+Maintenance ..> IMaintenanceManageable : tracked by
+
+' Notes with key information
+note top of User
+  **Base User Class**
+  All roles inherit from User
+  Common authentication & profile
+end note
+
+note right of IAuthenticatable
+  **Authentication**
+  Implemented by User class
+  Inherited by all roles
+end note
+
+note right of IApprovable
+  **Approval Chain:**
+  HOD → Dean → SAR → Registrar
+  Multi-level approval workflow
+end note
+
+note bottom of Admin
+  **System Administrator**
+  Full access to all features
+  Manages users, vehicles, reports
+end note
+
+note bottom of Lecturer
+  **Service User**
+  Creates reservations
+  Views own history
+end note
+
+@enduml

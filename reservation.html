@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Reservation - UoK VMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-bg: #0f172a;
+            --secondary-bg: #1e293b;
+            --card-bg: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-indigo: #6366f1;
+        }
+        
+        body {
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        .card-gradient {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar {
+            background: var(--secondary-bg);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            width: 280px;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 40;
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            margin: 4px 8px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .nav-item:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--text-primary);
+        }
+        
+        .nav-item.active {
+            background: var(--accent-blue);
+            color: white;
+        }
+        
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+        }
+        
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .vehicle-card {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .vehicle-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+        
+        .vehicle-card.selected {
+            border-color: var(--accent-blue);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%);
+        }
+        
+        .step-indicator {
+            transition: all 0.3s ease;
+        }
+        
+        .step-indicator.active {
+            background-color: var(--accent-blue);
+            color: white;
+        }
+        
+        .step-indicator.completed {
+            background-color: var(--accent-green);
+            color: white;
+        }
+        
+        .input-field {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+        
+        .input-field:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            outline: none;
+        }
+        
+        .input-field::placeholder {
+            color: var(--text-secondary);
+        }
+        
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <!-- Logo Section -->
+        <div class="p-6 border-b border-gray-600">
+            <div class="flex items-center">
+                <div class="h-10 w-10 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <h2 class="text-lg font-bold text-white">Reservation</h2>
+                    <p class="text-sm text-gray-400">Book Vehicle</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Profile -->
+        <div class="p-4 border-b border-gray-600">
+            <div class="flex items-center">
+                <div class="h-12 w-12 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 flex items-center justify-center text-white font-medium text-lg">
+                    DS
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-white">Dr. Silva</h3>
+                    <p class="text-xs text-gray-400">Computer Science Department</p>
+                    <div class="flex items-center mt-1">
+                        <div class="h-2 w-2 bg-green-400 rounded-full mr-2"></div>
+                        <span class="text-xs text-green-400">Active Session</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="p-4 border-b border-gray-600">
+            <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Reservation Steps</h4>
+            <div class="space-y-2">
+                <div class="flex items-center">
+                    <div class="step-indicator active w-6 h-6 rounded-full bg-gray-600 flex items-center justify-center text-xs font-medium mr-3">1</div>
+                    <span class="text-sm text-white">Vehicle Selection</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="step-indicator w-6 h-6 rounded-full bg-gray-600 flex items-center justify-center text-xs font-medium mr-3">2</div>
+                    <span class="text-sm text-gray-400">Trip Details</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="step-indicator w-6 h-6 rounded-full bg-gray-600 flex items-center justify-center text-xs font-medium mr-3">3</div>
+                    <span class="text-sm text-gray-400">Review & Submit</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="mt-6 px-4">
+            <div class="space-y-2">
+                <a href="javascript:void(0)" onclick="showSection('vehicle-selection')" class="nav-item active">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-6m-2-5v5m2 0v-5a2 2 0 00-2-2h-2a2 2 0 00-2 2v5" />
+                    </svg>
+                    <span>Select Vehicle</span>
+                </a>
+
+                <a href="javascript:void(0)" onclick="showSection('trip-details')" class="nav-item" id="trip-nav" style="pointer-events: none; opacity: 0.5;">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-1.447-.894L15 4m0 13V4m-6 3l6-3" />
+                    </svg>
+                    <span>Trip Details</span>
+                </a>
+
+                <a href="javascript:void(0)" onclick="showSection('review-submit')" class="nav-item" id="review-nav" style="pointer-events: none; opacity: 0.5;">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Review & Submit</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Quick Actions -->
+        <div class="mt-8 px-4 pb-20">
+            <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Quick Actions</h4>
+            <div class="space-y-2">
+                <button onclick="saveDraft()" class="w-full text-left px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                    💾 Save Draft
+                </button>
+                <button onclick="checkAvailability()" class="w-full text-left px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                    🔍 Check Availability
+                </button>
+                <button onclick="viewMyRequests()" class="w-full text-left px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-gray-700 rounded-lg transition-colors">
+                    📋 My Requests
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Section -->
+        <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-600">
+            <div class="flex items-center justify-between">
+                <a href="lecturer-dashboard.html" class="flex items-center text-sm text-gray-400 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    Back to Dashboard
+                </a>
+                <button onclick="resetForm()" class="text-sm text-gray-400 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Header -->
+        <header class="bg-gray-800 border-b border-gray-600 px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-white" id="pageTitle">Vehicle Selection</h1>
+                    <p class="text-gray-400 text-sm" id="pageDescription">Choose a vehicle for your reservation</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Vehicle Availability Alert -->
+                    <div class="bg-blue-500/20 border border-blue-500/30 rounded-lg px-3 py-2">
+                        <div class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span class="text-sm text-blue-300" id="availableVehicles">5 vehicles available</span>
+                        </div>
+                    </div>
+                    <!-- Mobile menu button -->
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 text-gray-300 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Sections -->
+        <div class="p-6">
+            <!-- Vehicle Selection Section -->
+            <div id="vehicle-selection" class="content-section active">
+                <div class="max-w-7xl">
+                    <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg p-6 text-white mb-6 border border-blue-500/30 shadow-lg">
+                        <h2 class="text-2xl font-bold mb-2">Available Vehicles</h2>
+                        <p class="text-blue-100">Select the vehicle that best suits your travel needs</p>
+                        <div class="mt-4 flex items-center text-sm text-blue-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span id="availableCount">5 vehicles</span> currently available
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="vehicleSelection">
+                        <!-- Vehicle cards will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trip Details Section -->
+            <div id="trip-details" class="content-section">
+                <div class="max-w-7xl">
+                    <div class="bg-gradient-to-r from-green-600 to-teal-600 rounded-lg p-6 text-white mb-6 border border-green-500/30 shadow-lg">
+                        <h2 class="text-2xl font-bold mb-2">Trip Details</h2>
+                        <p class="text-green-100">Provide detailed information about your travel requirements</p>
+                    </div>
+
+                    <form id="reservationForm" class="space-y-6">
+                        <!-- Travel Information -->
+                        <div class="card-gradient rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Travel Information</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="destination" class="block text-sm font-medium text-gray-300 mb-2">Destination</label>
+                                    <input type="text" name="destination" id="destination" required
+                                        class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none transition duration-200"
+                                        placeholder="E.g., University of Jaffna">
+                                </div>
+
+                                <div>
+                                    <label for="distance" class="block text-sm font-medium text-gray-300 mb-2">Distance (km)</label>
+                                    <input type="number" name="distance" id="distance" required onchange="checkDistanceWarning()"
+                                        class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none transition duration-200"
+                                        placeholder="250">
+                                    <div id="distanceWarning" class="hidden mt-2 p-2 rounded-md bg-yellow-500/20 border border-yellow-500/30">
+                                        <p class="text-sm text-yellow-300">⚠️ Distances over 100km require Registrar approval</p>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="date" class="block text-sm font-medium text-gray-300 mb-2">Departure Date</label>
+                                    <input type="date" name="date" id="date" required onchange="updateAvailability()"
+                                        class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none transition duration-200">
+                                </div>
+
+                                <div>
+                                    <label for="time" class="block text-sm font-medium text-gray-300 mb-2">Departure Time</label>
+                                    <input type="time" name="time" id="time" required
+                                        class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none transition duration-200">
+                                </div>
+
+                                <div>
+                                    <label for="returnDate" class="block text-sm font-medium text-gray-300 mb-2">Return Date</label>
+                                    <input type="date" name="returnDate" id="returnDate" required
+                                        class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none transition duration-200">
+                                </div>
+
+                                <div>
+                                    <label for="returnTime" class="block text-sm font-medium text-gray-300 mb-2">Return Time</label>
+                                    <input type="time" name="returnTime" id="returnTime" required
+                                        class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none transition duration-200">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Passenger Information -->
+                        <div class="card-gradient rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Passenger & Purpose</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="passengers" class="block text-sm font-medium text-gray-300 mb-2">Number of Passengers</label>
+                                    <input type="number" name="passengers" id="passengers" min="1" required onchange="checkVehicleCapacity()"
+                                        class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none transition duration-200"
+                                        placeholder="Including lecturer">
+                                    <div id="capacityWarning" class="hidden mt-2 p-2 rounded-md bg-red-500/20 border border-red-500/30">
+                                        <p class="text-sm text-red-300">⚠️ Selected vehicle capacity exceeded. Please choose a larger vehicle.</p>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label for="emergency_contact" class="block text-sm font-medium text-gray-300 mb-2">Emergency Contact</label>
+                                    <input type="tel" name="emergency_contact" id="emergency_contact" required
+                                        class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none transition duration-200"
+                                        placeholder="+94 77 XXX XXXX">
+                                </div>
+                            </div>
+
+                            <div class="mt-6">
+                                <label for="purpose" class="block text-sm font-medium text-gray-300 mb-2">Purpose of Travel</label>
+                                <textarea id="purpose" name="purpose" rows="4" required
+                                    class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none transition duration-200"
+                                    placeholder="State the official university purpose (e.g., Field visit for B.Sc. students, Conference in Kandy, Official meeting with UGC)"></textarea>
+                            </div>
+
+                            <div class="mt-6">
+                                <label for="passenger_list" class="block text-sm font-medium text-gray-300 mb-2">Passenger List</label>
+                                <textarea id="passenger_list" name="passenger_list" rows="3" required
+                                    class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none transition duration-200"
+                                    placeholder="List all passenger names (one per line)"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- User Details -->
+                        <div class="card-gradient rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Your Details (Pre-filled)</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-300">
+                                <div>
+                                    <p class="font-medium text-white">Name:</p>
+                                    <p>Dr. Silva</p>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-white">Department:</p>
+                                    <p>Computer Science</p>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-white">Position:</p>
+                                    <p>Senior Lecturer</p>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-white">Contact Number:</p>
+                                    <p>+94 77 XXXXXXX</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-3">These details are based on your system registration.</p>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <button type="button" onclick="goToVehicleSelection()" 
+                                    class="px-6 py-3 border border-gray-600 text-gray-300 rounded-lg hover:bg-gray-700 transition duration-200">
+                                Previous
+                            </button>
+                            <div class="flex space-x-4">
+                                <button type="button" onclick="saveDraft()" 
+                                        class="px-6 py-3 border border-gray-600 text-gray-300 rounded-lg hover:bg-gray-700 transition duration-200">
+                                    Save Draft
+                                </button>
+                                <button type="button" onclick="goToReview()" 
+                                        class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200">
+                                    Review Request
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Review & Submit Section -->
+            <div id="review-submit" class="content-section">
+                <div class="max-w-7xl">
+                    <div class="bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg p-6 text-white mb-6 border border-purple-500/30 shadow-lg">
+                        <h2 class="text-2xl font-bold mb-2">Review & Submit</h2>
+                        <p class="text-purple-100">Please review your request details before submission</p>
+                    </div>
+
+                    <div class="card-gradient rounded-xl p-6 mb-6">
+                        <h3 class="text-lg font-semibold text-white mb-4">Request Summary</h3>
+                        <div id="reviewContent">
+                            <!-- Review content will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="card-gradient rounded-xl p-6 mb-6">
+                        <h3 class="text-lg font-semibold text-white mb-4">Approval Workflow</h3>
+                        <div class="flex items-center space-x-4 text-sm" id="approvalWorkflow">
+                            <!-- Approval workflow will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between">
+                        <button type="button" onclick="goToTripDetails()" 
+                                class="px-6 py-3 border border-gray-600 text-gray-300 rounded-lg hover:bg-gray-700 transition duration-200">
+                            Previous
+                        </button>
+                        <button type="button" onclick="submitReservation()" id="submitBtn"
+                                class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200 flex items-center">
+                            <svg id="submitSpinner" class="hidden animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Submit Reservation Request
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let selectedVehicle = null;
+        
+        // Sample vehicle data
+        const vehicles = [
+            { id: 1, type: 'Car', model: 'Toyota Axio', number: 'KI-1234', seats: 4, status: 'available', driver: 'Mr. Perera', fuelType: 'Petrol' },
+            { id: 2, type: 'Van', model: 'Toyota Hiace', number: 'KI-5678', seats: 15, status: 'available', driver: 'Mr. Fernando', fuelType: 'Diesel' },
+            { id: 3, type: 'Car', model: 'Nissan Sunny', number: 'KI-9012', seats: 4, status: 'maintenance', driver: 'Mr. Silva', fuelType: 'Petrol' },
+            { id: 4, type: 'Bus', model: 'Rosa Bus', number: 'KI-3456', seats: 30, status: 'available', driver: 'Mr. Kumara', fuelType: 'Diesel' },
+            { id: 5, type: 'Van', model: 'Suzuki Every', number: 'KI-7890', seats: 8, status: 'booked', driver: 'Mr. Ranasinghe', fuelType: 'Petrol' }
+        ];
+
+        // Section Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                nav.classList.remove('active');
+            });
+            
+            // Show selected section
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+            
+            // Add active class to corresponding nav item
+            const navMap = {
+                'vehicle-selection': 0,
+                'trip-details': 1,
+                'review-submit': 2
+            };
+            
+            const navItems = document.querySelectorAll('.nav-item');
+            const targetIndex = navMap[sectionId];
+            if (targetIndex !== undefined && navItems[targetIndex]) {
+                navItems[targetIndex].classList.add('active');
+            }
+            
+            // Update page title and description
+            updatePageHeader(sectionId);
+            
+            // Update step indicators
+            updateStepIndicators(sectionId);
+        }
+
+        function updatePageHeader(sectionId) {
+            const titles = {
+                'vehicle-selection': { title: 'Vehicle Selection', desc: 'Choose a vehicle for your reservation' },
+                'trip-details': { title: 'Trip Details', desc: 'Provide travel information and requirements' },
+                'review-submit': { title: 'Review & Submit', desc: 'Review your request before submission' }
+            };
+            
+            const pageInfo = titles[sectionId] || { title: 'Vehicle Selection', desc: 'Choose a vehicle for your reservation' };
+            document.getElementById('pageTitle').textContent = pageInfo.title;
+            document.getElementById('pageDescription').textContent = pageInfo.desc;
+        }
+
+        function updateStepIndicators(sectionId) {
+            const stepMap = {
+                'vehicle-selection': 1,
+                'trip-details': 2,
+                'review-submit': 3
+            };
+            
+            currentStep = stepMap[sectionId] || 1;
+            
+            const indicators = document.querySelectorAll('.step-indicator');
+            indicators.forEach((indicator, index) => {
+                const stepNumber = index + 1;
+                indicator.classList.remove('active', 'completed');
+                
+                if (stepNumber < currentStep) {
+                    indicator.classList.add('completed');
+                } else if (stepNumber === currentStep) {
+                    indicator.classList.add('active');
+                }
+            });
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Navigation functions
+        function goToVehicleSelection() {
+            showSection('vehicle-selection');
+        }
+
+        function goToTripDetails() {
+            if (!selectedVehicle) {
+                alert('Please select a vehicle first.');
+                return;
+            }
+            
+            // Enable navigation
+            const tripNav = document.getElementById('trip-nav');
+            if (tripNav) {
+                tripNav.style.pointerEvents = 'auto';
+                tripNav.style.opacity = '1';
+            }
+            
+            showSection('trip-details');
+        }
+
+        function goToReview() {
+            if (!validateTripDetails()) {
+                return;
+            }
+            
+            // Enable navigation
+            const reviewNav = document.getElementById('review-nav');
+            if (reviewNav) {
+                reviewNav.style.pointerEvents = 'auto';
+                reviewNav.style.opacity = '1';
+            }
+            
+            populateReview();
+            showSection('review-submit');
+        }
+
+        function validateTripDetails() {
+            const required = ['destination', 'distance', 'date', 'time', 'returnDate', 'returnTime', 'passengers', 'emergency_contact', 'purpose', 'passenger_list'];
+            for (let field of required) {
+                const element = document.getElementById(field);
+                if (!element || !element.value.trim()) {
+                    if (element) element.focus();
+                    alert(`Please fill in the ${field.replace('_', ' ')} field.`);
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function renderVehicleSelection() {
+            const vehicleSelection = document.getElementById('vehicleSelection');
+            vehicleSelection.innerHTML = vehicles.map(vehicle => {
+                let statusClass, statusText, disabled;
+                
+                switch(vehicle.status) {
+                    case 'available':
+                        statusClass = '';
+                        statusText = '<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-500/20 text-green-400 border border-green-500/30">Available</span>';
+                        disabled = '';
+                        break;
+                    case 'booked':
+                        statusText = '<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">Booked</span>';
+                        disabled = 'pointer-events-none opacity-50';
+                        break;
+                    case 'maintenance':
+                        statusText = '<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-500/20 text-red-400 border border-red-500/30">Maintenance</span>';
+                        disabled = 'pointer-events-none opacity-50';
+                        break;
+                }
+                
+                return `
+                    <div class="vehicle-card rounded-xl p-6 cursor-pointer transition-all ${disabled}" 
+                         onclick="selectVehicle(${vehicle.id})" data-vehicle-id="${vehicle.id}">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex items-center">
+                                <div class="h-10 w-10 rounded-lg bg-blue-500/20 border border-blue-500/30 flex items-center justify-center mr-3">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-6m-2-5v5m2 0v-5a2 2 0 00-2-2h-2a2 2 0 00-2 2v5" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium text-white">${vehicle.model}</h3>
+                                    <p class="text-sm text-gray-400">${vehicle.type}</p>
+                                </div>
+                            </div>
+                            ${statusText}
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-300">
+                            <div class="flex justify-between">
+                                <span>Vehicle Number:</span>
+                                <span class="text-white font-medium">${vehicle.number}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Capacity:</span>
+                                <span class="text-white font-medium">${vehicle.seats} seats</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Fuel Type:</span>
+                                <span class="text-white font-medium">${vehicle.fuelType}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Driver:</span>
+                                <span class="text-white font-medium">${vehicle.driver}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectVehicle(vehicleId) {
+            // Remove previous selection
+            document.querySelectorAll('.vehicle-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Add selection to clicked card
+            const card = document.querySelector(`[data-vehicle-id="${vehicleId}"]`);
+            if (card) {
+                card.classList.add('selected');
+            }
+            
+            selectedVehicle = vehicles.find(v => v.id === vehicleId);
+            
+            // Enable continue button
+            const continueBtn = document.getElementById('continueToTrip');
+            if (continueBtn && selectedVehicle) {
+                continueBtn.disabled = false;
+            }
+        }
+
+        function changeStep(direction) {
+            if (direction === 1 && currentStep === 1 && !selectedVehicle) {
+                alert('Please select a vehicle first.');
+                return;
+            }
+            
+            if (direction === 1 && currentStep === 2 && !validateStep2()) {
+                return;
+            }
+            
+            currentStep += direction;
+            updateStepDisplay();
+            updateProgressIndicator();
+            updateNextButtonState();
+            
+            if (currentStep === 3) {
+                populateReview();
+            }
+        }
+
+        function validateStep2() {
+            const required = ['destination', 'distance', 'date', 'time', 'returnDate', 'returnTime', 'passengers', 'emergency_contact', 'purpose', 'passenger_list'];
+            for (let field of required) {
+                const element = document.getElementById(field);
+                if (!element.value.trim()) {
+                    element.focus();
+                    alert(`Please fill in the ${field.replace('_', ' ')} field.`);
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function updateStepDisplay() {
+            // Hide all steps
+            document.querySelectorAll('.step-content').forEach(step => {
+                step.classList.add('hidden');
+            });
+            
+            // Show current step
+            document.getElementById(`step${currentStep}`).classList.remove('hidden');
+            
+            // Update button visibility
+            document.getElementById('prevBtn').classList.toggle('hidden', currentStep === 1);
+            document.getElementById('nextBtn').classList.toggle('hidden', currentStep === 3);
+            document.getElementById('submitBtn').classList.toggle('hidden', currentStep !== 3);
+        }
+
+        function updateProgressIndicator() {
+            const indicators = document.querySelectorAll('.step-indicator');
+            indicators.forEach((indicator, index) => {
+                const stepNumber = index + 1;
+                indicator.classList.remove('active', 'completed');
+                
+                if (stepNumber < currentStep) {
+                    indicator.classList.add('completed');
+                } else if (stepNumber === currentStep) {
+                    indicator.classList.add('active');
+                }
+            });
+        }
+
+        function updateNextButtonState() {
+            const nextBtn = document.getElementById('nextBtn');
+            if (currentStep === 1) {
+                nextBtn.disabled = !selectedVehicle;
+                nextBtn.classList.toggle('opacity-50', !selectedVehicle);
+            }
+        }
+
+        function populateReview() {
+            const reviewContent = document.getElementById('reviewContent');
+            const approvalWorkflow = document.getElementById('approvalWorkflow');
+            const form = document.getElementById('reservationForm');
+            
+            if (!reviewContent || !form || !selectedVehicle) {
+                console.error('Required elements not found for review');
+                return;
+            }
+            
+            const formData = new FormData(form);
+            
+            reviewContent.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-medium text-white mb-3">Selected Vehicle</h4>
+                        <div class="space-y-2 text-sm text-gray-300">
+                            <div class="flex justify-between">
+                                <span>Model:</span>
+                                <span class="text-white">${selectedVehicle.model}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Number:</span>
+                                <span class="text-white">${selectedVehicle.number}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Capacity:</span>
+                                <span class="text-white">${selectedVehicle.seats} seats</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Driver:</span>
+                                <span class="text-white">${selectedVehicle.driver}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-white mb-3">Travel Details</h4>
+                        <div class="space-y-2 text-sm text-gray-300">
+                            <div class="flex justify-between">
+                                <span>Destination:</span>
+                                <span class="text-white">${formData.get('destination')}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Departure:</span>
+                                <span class="text-white">${formData.get('date')} at ${formData.get('time')}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Return:</span>
+                                <span class="text-white">${formData.get('returnDate')} at ${formData.get('returnTime')}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Distance:</span>
+                                <span class="text-white">${formData.get('distance')} km</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Passengers:</span>
+                                <span class="text-white">${formData.get('passengers')}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <h4 class="font-medium text-white mb-3">Purpose</h4>
+                    <p class="text-sm text-gray-300 bg-gray-800 p-3 rounded-lg">${formData.get('purpose')}</p>
+                </div>
+                <div class="mt-6">
+                    <h4 class="font-medium text-white mb-3">Passenger List</h4>
+                    <p class="text-sm text-gray-300 bg-gray-800 p-3 rounded-lg">${formData.get('passenger_list')}</p>
+                </div>
+            `;
+            
+            const distance = parseInt(formData.get('distance')) || 0;
+            
+            if (approvalWorkflow) {
+                approvalWorkflow.innerHTML = `
+                <div class="flex items-center">
+                    <div class="w-3 h-3 bg-yellow-400 rounded-full mr-2"></div>
+                    <span class="text-gray-300">HOD Approval</span>
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+                <div class="flex items-center">
+                    <div class="w-3 h-3 bg-yellow-400 rounded-full mr-2"></div>
+                    <span class="text-gray-300">Dean Approval</span>
+                </div>
+                ${distance > 100 ? `
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+                <div class="flex items-center">
+                    <div class="w-3 h-3 bg-yellow-400 rounded-full mr-2"></div>
+                    <span class="text-gray-300">Registrar Approval</span>
+                </div>` : ''}
+            `;
+            }
+        }
+
+        function checkDistanceWarning() {
+            const distanceField = document.getElementById('distance');
+            const warning = document.getElementById('distanceWarning');
+            
+            if (!distanceField || !warning) return;
+            
+            const distance = parseInt(distanceField.value) || 0;
+            
+            if (distance > 100) {
+                warning.classList.remove('hidden');
+            } else {
+                warning.classList.add('hidden');
+            }
+        }
+
+        function checkVehicleCapacity() {
+            const passengersField = document.getElementById('passengers');
+            const warning = document.getElementById('capacityWarning');
+            
+            if (!passengersField || !warning) return;
+            
+            const passengers = parseInt(passengersField.value) || 0;
+            
+            if (selectedVehicle && passengers > selectedVehicle.seats) {
+                warning.classList.remove('hidden');
+            } else {
+                warning.classList.add('hidden');
+            }
+        }
+
+        function updateAvailability() {
+            // Simulate checking availability for selected date
+            const availableCount = Math.floor(Math.random() * 3) + 3; // Random 3-5
+            const elements = document.querySelectorAll('#availableVehicles, #availableCount');
+            elements.forEach(el => {
+                if (el) el.textContent = `${availableCount} vehicles`;
+            });
+        }
+
+        function checkAvailability() {
+            createModal('Vehicle Availability', 'Real-time vehicle availability check will be displayed here with detailed information about each vehicle\'s schedule.');
+        }
+
+        function saveDraft() {
+            createModal('Draft Saved', 'Your reservation draft has been saved successfully. You can continue filling the form later from your dashboard.');
+        }
+
+        function viewMyRequests() {
+            createModal('My Requests', 'Your current and past reservation requests will be displayed here with their approval status.');
+        }
+
+        function resetForm() {
+            if (confirm('Are you sure you want to reset the form? All entered data will be lost.')) {
+                // Reset form data
+                const form = document.getElementById('reservationForm');
+                if (form) form.reset();
+                
+                // Reset selected vehicle
+                selectedVehicle = null;
+                document.querySelectorAll('.vehicle-card').forEach(card => {
+                    card.classList.remove('selected');
+                });
+                
+                // Reset navigation states
+                const continueBtn = document.getElementById('continueToTrip');
+                if (continueBtn) continueBtn.disabled = true;
+                
+                const tripNav = document.getElementById('trip-nav');
+                if (tripNav) {
+                    tripNav.style.pointerEvents = 'none';
+                    tripNav.style.opacity = '0.5';
+                }
+                
+                const reviewNav = document.getElementById('review-nav');
+                if (reviewNav) {
+                    reviewNav.style.pointerEvents = 'none';
+                    reviewNav.style.opacity = '0.5';
+                }
+                
+                // Hide warnings
+                const warnings = document.querySelectorAll('#distanceWarning, #capacityWarning');
+                warnings.forEach(warning => {
+                    if (warning) warning.classList.add('hidden');
+                });
+                
+                // Go back to first step
+                showSection('vehicle-selection');
+            }
+        }
+
+        function submitReservation() {
+            const submitBtn = document.getElementById('submitBtn');
+            const spinner = document.getElementById('submitSpinner');
+            
+            if (!submitBtn) {
+                console.error('Submit button not found');
+                return;
+            }
+            
+            // Show loading state
+            if (spinner) {
+                spinner.classList.remove('hidden');
+            }
+            submitBtn.disabled = true;
+            
+            // Simulate API call
+            setTimeout(() => {
+                if (spinner) {
+                    spinner.classList.add('hidden');
+                }
+                submitBtn.disabled = false;
+                
+                createModal('Request Submitted', 'Your reservation request has been submitted successfully! You will receive notifications about the approval status. The request will first go to your HOD for approval.');
+                
+                setTimeout(() => {
+                    window.location.href = 'lecturer-dashboard.html';
+                }, 3000);
+            }, 2000);
+        }
+
+        function createModal(title, content) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-gray-900 bg-opacity-75 overflow-y-auto h-full w-full z-50';
+            modal.innerHTML = `
+                <div class="relative top-20 mx-auto p-5 border border-gray-600 w-96 shadow-2xl rounded-lg card-gradient">
+                    <div class="mt-3">
+                        <h3 class="text-lg font-medium text-white mb-4">${title}</h3>
+                        <div class="mb-6 text-gray-300">
+                            ${content}
+                        </div>
+                        <div class="flex justify-end">
+                            <button onclick="this.closest('.fixed').remove()" class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-200">
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            modal.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderVehicleSelection();
+            updatePageHeader('vehicle-selection');
+            updateStepIndicators('vehicle-selection');
+            
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            const dateField = document.getElementById('date');
+            const returnDateField = document.getElementById('returnDate');
+            
+            if (dateField) dateField.min = today;
+            if (returnDateField) returnDateField.min = today;
+        });
+    </script>
+</body>
+</html>

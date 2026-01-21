@@ -1,0 +1,175 @@
+@startuml Vehicle_Management_System_Control_Class_Diagram
+
+' A4 Portrait Configuration - Optimized for A4 Page
+!define A4_WIDTH 2480
+!define A4_HEIGHT 3508
+skinparam dpi 300
+skinparam pageMargin 5
+skinparam padding 2
+skinparam nodesep 35
+skinparam ranksep 40
+skinparam shadowing false
+skinparam roundcorner 2
+
+title University of Kelaniya - Vehicle Management System\nControl Class Diagram
+
+' Optimized font sizes for A4
+skinparam defaultFontSize 9
+skinparam classFontSize 10
+skinparam classAttributeFontSize 8
+skinparam arrowThickness 0.9
+skinparam stereotypeFontSize 7
+
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+skinparam monochrome true
+
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    BorderThickness 1
+    FontStyle normal
+    ArrowColor #000000
+}
+
+skinparam package {
+    BorderColor #FFFFFF
+    BackgroundColor #FFFFFF
+    FontSize 0
+}
+
+' Force compact layout
+scale 0.85
+
+' ==================== CONTROL CLASSES ====================
+
+class AuthenticationController <<Controller>> {
+    + authenticateUser()
+    + logout()
+    + validateSession()
+}
+
+class UserController <<Controller>> {
+    + createUser()
+    + updateUser()
+    + getUserList()
+}
+
+class VehicleController <<Controller>> {
+    + addVehicle()
+    + updateVehicle()
+    + getAllVehicles()
+}
+
+class AvailabilityChecker <<Controller>> {
+    + checkAvailability()
+    + getAvailableVehicles()
+}
+
+class DriverController <<Controller>> {
+    + addDriver()
+    + assignDriver()
+}
+
+class ReservationController <<Controller>> {
+    + createReservation()
+    + cancelReservation()
+    + getUserReservations()
+}
+
+class ApprovalWorkflowController <<Controller>> {
+    + initiateApproval()
+    + processApproval()
+    + forwardToNextApprover()
+}
+
+class ApprovalChain <<Controller>> {
+    + getNextApprover()
+    + isApprovalComplete()
+}
+
+class MaintenanceController <<Controller>> {
+    + scheduleMaintenance()
+    + completeMaintenance()
+}
+
+class MaintenanceScheduler <<Controller>> {
+    + checkMaintenanceDue()
+    + generateAlerts()
+}
+
+class NotificationController <<Controller>> {
+    + sendNotification()
+    + getUserNotifications()
+}
+
+class EmailService <<Controller>> {
+    + sendEmail()
+}
+
+class SMSService <<Controller>> {
+    + sendSMS()
+}
+
+class ReportController <<Controller>> {
+    + generateReport()
+    + exportToPDF()
+}
+
+class ReportGenerator <<Controller>> {
+    + createUsageReport()
+}
+
+class DashboardController <<Controller>> {
+    + loadDashboard()
+    + getDashboardStats()
+}
+
+class ValidationController <<Controller>> {
+    + validateUserInput()
+    + validateEmail()
+}
+
+class ConflictDetector <<Controller>> {
+    + detectConflicts()
+    + detectDoubleBooking()
+}
+
+
+' ==================== RELATIONSHIPS ====================
+
+' Authentication & User Management
+AuthenticationController -down-> UserController
+AuthenticationController -down-> ValidationController
+
+' Dashboard connections
+DashboardController -down-> UserController
+DashboardController -down-> ReportController
+DashboardController -right-> VehicleController
+
+' Reservation Core Flow
+ReservationController -down-> ApprovalWorkflowController
+ApprovalWorkflowController -down-> ApprovalChain
+ReservationController -right-> AvailabilityChecker
+ReservationController -right-> NotificationController
+ReservationController -down-> ConflictDetector
+
+' Vehicle & Driver Management
+VehicleController -down-> AvailabilityChecker
+DriverController -up-> VehicleController
+
+' Maintenance Flow
+MaintenanceController -right-> MaintenanceScheduler
+MaintenanceController -up-> VehicleController
+
+' Notification Services
+NotificationController -down-> EmailService
+NotificationController -down-> SMSService
+
+' Reporting
+ReportController -down-> ReportGenerator
+
+' Validation
+ValidationController -down-> ConflictDetector
+
+@enduml

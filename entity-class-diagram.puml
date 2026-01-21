@@ -1,0 +1,242 @@
+@startuml Vehicle_Management_System_Entity_Class_Diagram
+
+' A4 Portrait Configuration - Optimized for A4 Page
+!define A4_WIDTH 2480
+!define A4_HEIGHT 3508
+skinparam dpi 300
+skinparam pageMargin 5
+skinparam padding 2
+skinparam nodesep 35
+skinparam ranksep 40
+skinparam shadowing false
+skinparam roundcorner 2
+
+title University of Kelaniya - Vehicle Management System\nEntity Class Diagram
+
+' Optimized font sizes for A4
+skinparam defaultFontSize 9
+skinparam classFontSize 10
+skinparam classAttributeFontSize 8
+skinparam arrowThickness 0.9
+skinparam stereotypeFontSize 7
+
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+skinparam monochrome true
+
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    BorderThickness 1
+    FontStyle normal
+    ArrowColor #000000
+}
+
+' Force compact layout
+scale 0.85
+
+' ==================== ENTITY CLASSES ====================
+
+abstract class User <<Entity>> {
+    - userId: String
+    - name: String
+    - email: String
+    - password: String
+    - role: String
+    - contactNumber: String
+    - department: String
+    - status: String
+    + getId(): String
+    + getRole(): String
+    + updateProfile(): Boolean
+}
+
+class Admin <<Entity>> {
+    - adminId: String
+    - permissions: String[]
+    + manageUsers(): Boolean
+    + manageVehicles(): Boolean
+    + viewReports(): Boolean
+}
+
+class Lecturer <<Entity>> {
+    - lecturerId: String
+    - facultyId: String
+    + createReservation(): Boolean
+    + viewReservations(): Boolean
+}
+
+class HOD <<Entity>> {
+    - hodId: String
+    - departmentId: String
+    + approveReservation(): Boolean
+    + viewDepartmentReports(): Boolean
+}
+
+class Dean <<Entity>> {
+    - deanId: String
+    - facultyId: String
+    + approveReservation(): Boolean
+    + viewFacultyReports(): Boolean
+}
+
+class SAR <<Entity>> {
+    - sarId: String
+    + approveReservation(): Boolean
+    + assignVehicle(): Boolean
+    + manageDrivers(): Boolean
+}
+
+class Registrar <<Entity>> {
+    - registrarId: String
+    + finalApproval(): Boolean
+    + viewAllReports(): Boolean
+}
+
+class Vehicle <<Entity>> {
+    - vehicleId: String
+    - registrationNumber: String
+    - make: String
+    - model: String
+    - year: Integer
+    - seatCapacity: Integer
+    - status: String
+    - mileage: Double
+    - fuelType: String
+    + getId(): String
+    + getStatus(): String
+    + updateStatus(): Boolean
+}
+
+class Driver <<Entity>> {
+    - driverId: String
+    - name: String
+    - licenseNumber: String
+    - contactNumber: String
+    - licenseExpiry: Date
+    - status: String
+    + getId(): String
+    + checkAvailability(): Boolean
+    + updateLicense(): Boolean
+}
+
+class Reservation <<Entity>> {
+    - reservationId: String
+    - userId: String
+    - vehicleId: String
+    - purpose: String
+    - destination: String
+    - departureDate: Date
+    - returnDate: Date
+    - passengerCount: Integer
+    - status: String
+    - createdAt: Date
+    + getId(): String
+    + getStatus(): String
+    + updateStatus(): Boolean
+}
+
+class Approval <<Entity>> {
+    - approvalId: String
+    - reservationId: String
+    - approverId: String
+    - approvalLevel: Integer
+    - status: String
+    - comments: String
+    - approvedAt: Date
+    + approve(): Boolean
+    + reject(): Boolean
+}
+
+class Maintenance <<Entity>> {
+    - maintenanceId: String
+    - vehicleId: String
+    - serviceType: String
+    - scheduledDate: Date
+    - completedDate: Date
+    - cost: Double
+    - serviceProvider: String
+    - status: String
+    - notes: String
+    + getId(): String
+    + complete(): Boolean
+    + updateCost(): Boolean
+}
+
+class Notification <<Entity>> {
+    - notificationId: String
+    - userId: String
+    - message: String
+    - type: String
+    - isRead: Boolean
+    - createdAt: Date
+    + markAsRead(): Boolean
+    + delete(): Boolean
+}
+
+class Report <<Entity>> {
+    - reportId: String
+    - reportType: String
+    - generatedBy: String
+    - generatedAt: Date
+    - dateRange: String
+    - data: Object
+    + generate(): Boolean
+    + export(): File
+}
+
+class Session <<Entity>> {
+    - sessionId: String
+    - userId: String
+    - token: String
+    - createdAt: Date
+    - expiresAt: Date
+    - ipAddress: String
+    + isValid(): Boolean
+    + extend(): Boolean
+}
+
+' ==================== RELATIONSHIPS ====================
+
+' User Hierarchy (Inheritance)
+User <|-- Admin
+User <|-- Lecturer
+User <|-- HOD
+User <|-- Dean
+User <|-- SAR
+User <|-- Registrar
+
+' Lecturer creates Reservations (Association - solid line)
+Lecturer "1" -- "0..M" Reservation : creates
+
+' Approvers approve Approvals (Association - solid line)
+HOD "1" -- "0..M" Approval : approves
+Dean "1" -- "0..M" Approval : approves
+SAR "1" -- "0..M" Approval : approves
+Registrar "1" -- "0..M" Approval : approves
+
+' Reservation and Approval (Composition - filled diamond)
+Reservation "1" *-- "1..M" Approval : requires
+
+' Reservation and Vehicle (Association - solid line)
+Reservation "0..M" -- "1" Vehicle : uses
+
+' Driver assigned to Reservations (Association - solid line)
+Driver "0..1" -- "0..M" Reservation : assigned to
+
+' Vehicle has Maintenance (Composition - filled diamond)
+Vehicle "1" *-- "0..M" Maintenance : has
+
+' User receives Notifications (Composition - filled diamond)
+User "1" *-- "0..M" Notification : receives
+
+' User has Sessions (Composition - filled diamond)
+User "1" *-- "0..M" Session : has
+
+' Users generate Reports (Association - solid line)
+Admin "1" -- "0..M" Report : generates
+HOD "1" -- "0..M" Report : generates
+Dean "1" -- "0..M" Report : generates
+Registrar "1" -- "0..M" Report : generates
+
+@enduml

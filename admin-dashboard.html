@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - UoK VMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-bg: #0f172a;
+            --secondary-bg: #1e293b;
+            --card-bg: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-indigo: #6366f1;
+        }
+        
+        body {
+            background: var(--primary-bg);
+            color: var(--text-primary);
+        }
+        
+        .card-gradient {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .nav-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            color: #e2e8f0;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(55, 65, 81, 0.3);
+        }
+        
+        .nav-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-blue) 0%, #2563eb 100%);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--accent-green) 0%, #059669 100%);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--accent-yellow) 0%, #d97706 100%);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+            border-color: rgba(245, 158, 11, 0.5);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--accent-red) 0%, #dc2626 100%);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+        
+        .sidebar {
+            background: var(--secondary-bg);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .status-active { color: var(--accent-green); }
+        .status-maintenance { color: var(--accent-yellow); }
+        .status-inactive { color: var(--accent-red); }
+        
+        /* Ensure proper layout fit */
+        @media (max-width: 1024px) {
+            .w-80 {
+                width: 100%;
+                position: fixed;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                z-index: 50;
+            }
+            
+            .w-80.open {
+                transform: translateX(0);
+            }
+            
+            .ml-80 {
+                margin-left: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-900">
+    <div class="min-h-screen">
+        <!-- Left Sidebar -->
+        <div class="fixed h-screen card-gradient border-r border-gray-600 overflow-y-auto" style="width: 400px; z-index: 10;">
+            <div class="p-6 border-b border-gray-600">
+                <h1 class="text-2xl font-bold text-white mb-2">Admin Dashboard</h1>
+                <p class="text-sm text-gray-300">System Administration</p>
+            </div>
+            
+            <nav class="p-4 space-y-2 pb-24">
+                <div class="nav-item active p-4 cursor-pointer">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-tachometer-alt text-lg"></i>
+                        <div>
+                            <div class="font-medium">Dashboard</div>
+                            <div class="text-xs text-gray-300">System overview</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <a href="vehicle-management.html" class="nav-item p-4 cursor-pointer block">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-car text-lg"></i>
+                        <div>
+                            <div class="font-medium">Vehicle Management</div>
+                            <div class="text-xs text-gray-300">Fleet operations</div>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="driver-management.html" class="nav-item p-4 cursor-pointer block">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-users text-lg"></i>
+                        <div>
+                            <div class="font-medium">Driver Management</div>
+                            <div class="text-xs text-gray-300">Driver operations</div>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="reservation.html" class="nav-item p-4 cursor-pointer block">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-calendar-check text-lg"></i>
+                        <div>
+                            <div class="font-medium">Reservations</div>
+                            <div class="text-xs text-gray-300">Booking management</div>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="user-management.html" class="nav-item p-4 cursor-pointer block">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-user-cog text-lg"></i>
+                        <div>
+                            <div class="font-medium">User Management</div>
+                            <div class="text-xs text-gray-300">User operations</div>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="reports-analytics.html" class="nav-item p-4 cursor-pointer block">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-chart-bar text-lg"></i>
+                        <div>
+                            <div class="font-medium">Reports & Analytics</div>
+                            <div class="text-xs text-gray-300">System insights</div>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="maintenance-management.html" class="nav-item p-4 cursor-pointer block">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-tools text-lg"></i>
+                        <div>
+                            <div class="font-medium">Maintenance</div>
+                            <div class="text-xs text-gray-300">Vehicle maintenance</div>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="notifications-center.html" class="nav-item p-4 cursor-pointer block">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-bell text-lg"></i>
+                        <div>
+                            <div class="font-medium">Notifications</div>
+                            <div class="text-xs text-gray-300">Message center</div>
+                        </div>
+                    </div>
+                </a>
+                
+                <div class="nav-item p-4 cursor-pointer">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-cog text-lg"></i>
+                        <div>
+                            <div class="font-medium">System Settings</div>
+                            <div class="text-xs text-gray-300">Configuration</div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Fixed Logout Button at Bottom -->
+        <div class="fixed bottom-0 left-0 p-4 bg-slate-800 border-t border-gray-600" style="width: 400px; z-index: 11;">
+            <button onclick="logout()" class="w-full p-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition duration-200">
+                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="ml-80 min-h-screen px-8 pt-4 pb-8 overflow-y-auto relative" style="margin-left: 400px; z-index: 1;">
+            <!-- Header -->
+            <div class="mb-6">
+                <h1 class="text-3xl font-bold text-white mb-2">System Administration</h1>
+                <p class="text-gray-300">Complete Vehicle Management System Control</p>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Total Vehicles</p>
+                            <p class="text-3xl font-bold text-blue-400">45</p>
+                        </div>
+                        <div class="bg-blue-500 p-3 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+                                <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1V8a1 1 0 00-1-1h-3z"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Active Drivers</p>
+                            <p class="text-3xl font-bold text-green-400">28</p>
+                        </div>
+                        <div class="bg-green-500 p-3 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Today's Trips</p>
+                            <p class="text-3xl font-bold text-yellow-400">15</p>
+                        </div>
+                        <div class="bg-yellow-500 p-3 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Pending Requests</p>
+                            <p class="text-3xl font-bold text-red-400">8</p>
+                        </div>
+                        <div class="bg-red-500 p-3 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Available</p>
+                            <p class="text-3xl font-bold text-green-400">8</p>
+                        </div>
+                        <div class="bg-green-500 p-3 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Active Reservations</p>
+                            <p class="text-3xl font-bold text-yellow-400">5</p>
+                        </div>
+                        <div class="bg-yellow-500 p-3 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Maintenance</p>
+                            <p class="text-3xl font-bold text-red-400">2</p>
+                        </div>
+                        <div class="bg-red-500 p-3 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Management Sections -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="card-gradient p-4 rounded-xl">
+                    <h3 class="text-lg font-semibold text-white mb-3">Quick Actions</h3>
+                    <div class="space-y-2">
+                        <button class="btn-success w-full px-3 py-2 rounded-lg text-white text-sm font-medium flex items-center justify-center space-x-2">
+                            <i class="fas fa-user-plus text-sm"></i>
+                            <span>Register New Driver</span>
+                        </button>
+                        <button class="btn-warning w-full px-3 py-2 rounded-lg text-white text-sm font-medium flex items-center justify-center space-x-2">
+                            <i class="fas fa-chart-line text-sm"></i>
+                            <span>Generate Report</span>
+                        </button>
+                        <button class="btn-danger w-full px-3 py-2 rounded-lg text-white text-sm font-medium flex items-center justify-center space-x-2">
+                            <i class="fas fa-tools text-sm"></i>
+                            <span>System Maintenance</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-gradient p-4 rounded-xl">
+                    <h3 class="text-lg font-semibold text-white mb-3">System Status</h3>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-300">Available Vehicles</span>
+                            <span class="status-active font-medium">32</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-300">Under Maintenance</span>
+                            <span class="status-maintenance font-medium">8</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-300">Out of Service</span>
+                            <span class="status-inactive font-medium">5</span>
+                        </div>show 
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-300">Active Reservations</span>
+                            <span class="status-active font-medium">15</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Table -->
+            <div class="card-gradient p-6 rounded-xl">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold text-white">Recent System Activity</h3>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-600">
+                                <th class="text-left text-gray-300 font-medium py-3">Time</th>
+                                <th class="text-left text-gray-300 font-medium py-3">User</th>
+                                <th class="text-left text-gray-300 font-medium py-3">Action</th>
+                                <th class="text-left text-gray-300 font-medium py-3">Resource</th>
+                                <th class="text-left text-gray-300 font-medium py-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-gray-300">
+                            <tr class="border-b border-gray-700">
+                                <td class="py-4">10:30 AM</td>
+                                <td class="py-4">Dr. Silva</td>
+                                <td class="py-4">Vehicle Request</td>
+                                <td class="py-4">Van - UOK-2245</td>
+                                <td class="py-4"><span class="status-active">Approved</span></td>
+                            </tr>
+                            <tr class="border-b border-gray-700">
+                                <td class="py-4">10:15 AM</td>
+                                <td class="py-4">Admin</td>
+                                <td class="py-4">Vehicle Added</td>
+                                <td class="py-4">Car - UOK-2250</td>
+                                <td class="py-4"><span class="status-active">Active</span></td>
+                            </tr>
+                            <tr class="border-b border-gray-700">
+                                <td class="py-4">09:45 AM</td>
+                                <td class="py-4">Driver Perera</td>
+                                <td class="py-4">Trip Completed</td>
+                                <td class="py-4">Bus - UOK-2230</td>
+                                <td class="py-4"><span class="status-active">Completed</span></td>
+                            </tr>
+                            <tr class="border-b border-gray-700">
+                                <td class="py-4">09:30 AM</td>
+                                <td class="py-4">Prof. Fernando</td>
+                                <td class="py-4">Maintenance Request</td>
+                                <td class="py-4">Van - UOK-2240</td>
+                                <td class="py-4"><span class="status-maintenance">In Progress</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle user menu functionality
+        function toggleUserMenu() {
+            const userMenu = document.getElementById('userMenu');
+            userMenu.classList.toggle('hidden');
+        }
+
+        // Click outside to close menu
+        document.addEventListener('click', function(event) {
+            const userMenu = document.getElementById('userMenu');
+            const button = event.target.closest('button');
+            
+            if (!button || button.getAttribute('onclick') !== 'toggleUserMenu()') {
+                userMenu.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
+                    <p class="text-purple-100">System overview and management controls</p>
+                    <div class="mt-4 flex items-center text-sm text-purple-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Last system backup: Today at 3:00 AM
+                    </div>
+                </div>
+
+                <!-- Charts and Activity -->
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 ml-8">
+                    <!-- Recent Activity section -->
+                    <div class="lg:col-span-2 lg:col-start-2">
+                        <div class="card-gradient rounded-lg shadow p-4 border border-gray-600" style="height: 250px;">
+                            <h3 class="text-sm font-semibold text-white mb-3">Recent Activity</h3>
+                            <div class="space-y-3 overflow-y-auto" id="recentActivity" style="height: 180px;">
+                                <!-- Activity items will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <!-- Vehicle Usage Chart positioned below Recent Activity -->
+                        <div class="card-gradient rounded-lg shadow p-4 border border-gray-600 mt-6">
+                            <h3 class="text-sm font-semibold text-white mb-3">Vehicle Usage</h3>
+                            <canvas id="usageChart" width="250" height="180"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vehicle Management Section -->
+            <div id="vehicles" class="section hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-white">Vehicle Management</h2>
+                    <button onclick="showAddVehicleModal()" class="btn-primary px-6 py-3 text-white font-medium flex items-center space-x-2">
+                        <i class="fas fa-plus"></i>
+                        <span>Add New Vehicle</span>
+                    </button>
+                </div>
+
+                <div class="card-gradient rounded-lg shadow overflow-hidden border border-gray-600">
+                    <table class="min-w-full divide-y divide-gray-600">
+                        <thead class="bg-gray-700">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Vehicle</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Driver</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Distance</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-600" id="vehicleTable">
+                            <!-- Vehicle rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Other sections will be hidden initially -->
+            <div id="drivers" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Driver Management</h2>
+                <p class="text-gray-600">Driver management interface coming soon...</p>
+            </div>
+
+            <div id="reservations" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">All Reservations</h2>
+                <p class="text-gray-600">Reservations management interface coming soon...</p>
+            </div>
+
+            <div id="maintenance" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Maintenance Management</h2>
+                <p class="text-gray-600">Maintenance tracking interface coming soon...</p>
+            </div>
+
+            <div id="reports" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Reports</h2>
+                <p class="text-gray-600">Reporting interface coming soon...</p>
+            </div>
+
+            <div id="users" class="section hidden">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">User Management</h2>
+                <p class="text-gray-600">User management interface coming soon...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Session validation - redirect to login if not logged in
+        window.addEventListener('load', function() {
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            const userRole = sessionStorage.getItem('userRole');
+            
+            if (!isLoggedIn || isLoggedIn !== 'true') {
+                alert('Please log in to access the dashboard.');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            if (userRole !== 'admin') {
+                alert('Access denied. Admin privileges required.');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Display user name in header
+            const userName = sessionStorage.getItem('userName');
+            if (userName) {
+                const userNameElement = document.querySelector('.text-sm.text-gray-400');
+                if (userNameElement) {
+                    userNameElement.textContent = userName;
+                }
+            }
+        });
+
+        // Sample data
+        const vehicles = [
+            { id: 1, type: 'Car', model: 'Toyota Axio', number: 'KI-1234', status: 'available', driver: 'Mr. Perera', distance: 15420 },
+            { id: 2, type: 'Van', model: 'Toyota Hiace', number: 'KI-5678', status: 'booked', driver: 'Mr. Fernando', distance: 23850 },
+            { id: 3, type: 'Bus', model: 'Rosa Bus', number: 'KI-9012', status: 'maintenance', driver: 'Mr. Silva', distance: 45210 }
+        ];
+
+        const activities = [
+            { action: 'Vehicle KI-1234 returned from Colombo trip', time: '2 hours ago', type: 'return' },
+            { action: 'Maintenance completed for KI-9012', time: '4 hours ago', type: 'maintenance' },
+            { action: 'New reservation approved for University of Jaffna', time: '6 hours ago', type: 'approval' },
+            { action: 'Driver Mr. Kumara reported engine issue for KI-3456', time: '1 day ago', type: 'issue' }
+        ];
+
+        function logout() {
+            // Clear session data
+            sessionStorage.clear();
+            localStorage.clear();
+            
+            // Redirect to login page
+            window.location.href = 'login.html';
+        }
+
+        function toggleUserMenu() {
+            const menu = document.getElementById('userMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName).classList.remove('hidden');
+            
+            // Update sidebar active state
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.closest('.sidebar-link').classList.add('active');
+        }
+
+        function renderVehicleTable() {
+            const table = document.getElementById('vehicleTable');
+            table.innerHTML = vehicles.map(vehicle => {
+                let statusBadge;
+                switch(vehicle.status) {
+                    case 'available':
+                        statusBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Available</span>';
+                        break;
+                    case 'booked':
+                        statusBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Booked</span>';
+                        break;
+                    case 'maintenance':
+                        statusBadge = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Maintenance</span>';
+                        break;
+                }
+                
+                return `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div>
+                                <div class="text-sm font-medium text-white">${vehicle.model}</div>
+                                <div class="text-sm text-gray-300">${vehicle.number} • ${vehicle.type}</div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">${statusBadge}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-white">${vehicle.driver}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-white">${vehicle.distance.toLocaleString()} km</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <div class="flex space-x-2">
+                                <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-lg text-xs font-medium transition duration-200 flex items-center space-x-1">
+                                    <i class="fas fa-edit text-xs"></i>
+                                    <span>Edit</span>
+                                </button>
+                                <button class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-lg text-xs font-medium transition duration-200 flex items-center space-x-1">
+                                    <i class="fas fa-trash text-xs"></i>
+                                    <span>Remove</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderRecentActivity() {
+            const activityList = document.getElementById('recentActivity');
+            activityList.innerHTML = activities.map(activity => {
+                let iconClass, iconColor;
+                switch(activity.type) {
+                    case 'return':
+                        iconClass = 'M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h6m2-4h6';
+                        iconColor = 'text-green-500';
+                        break;
+                    case 'maintenance':
+                        iconClass = 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z';
+                        iconColor = 'text-yellow-500';
+                        break;
+                    case 'approval':
+                        iconClass = 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z';
+                        iconColor = 'text-blue-500';
+                        break;
+                    case 'issue':
+                        iconClass = 'M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z';
+                        iconColor = 'text-red-500';
+                        break;
+                }
+                
+                return `
+                    <div class="flex items-start space-x-3">
+                        <div class="flex-shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ${iconColor}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${iconClass}" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm text-white">${activity.action}</p>
+                            <p class="text-xs text-gray-300 mt-1">${activity.time}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('usageChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Reservations',
+                        data: [12, 19, 15, 25, 22, 18],
+                        borderColor: 'rgb(79, 70, 229)',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function showAddVehicleModal() {
+            alert('Add Vehicle modal would open here');
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            renderVehicleTable();
+            renderRecentActivity();
+            initChart();
+        });
+
+        // Close user menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const userMenu = document.getElementById('userMenu');
+            const userButton = event.target.closest('[onclick="toggleUserMenu()"]');
+            
+            if (!userButton && !userMenu.contains(event.target)) {
+                userMenu.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

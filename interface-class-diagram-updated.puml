@@ -1,0 +1,231 @@
+@startuml Vehicle_Management_System_Interface_Class_Diagram
+
+' A4 Portrait Configuration - Optimized for A4 Page
+!define A4_WIDTH 2480
+!define A4_HEIGHT 3508
+skinparam dpi 300
+skinparam pageMargin 5
+skinparam padding 2
+skinparam nodesep 35
+skinparam ranksep 40
+skinparam shadowing false
+skinparam roundcorner 2
+
+title University of Kelaniya - Vehicle Management System\nInterface Class Diagram
+
+' Optimized font sizes for A4
+skinparam defaultFontSize 9
+skinparam classFontSize 10
+skinparam classAttributeFontSize 8
+skinparam arrowThickness 0.9
+skinparam stereotypeFontSize 7
+
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+skinparam monochrome true
+
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+    BorderThickness 1
+    FontStyle normal
+    ArrowColor #000000
+}
+
+' Force compact layout
+scale 0.85
+
+' ==================== INTERFACES ====================
+
+interface IAuthenticatable <<Interface>> {
+    + login()
+    + logout()
+    + validateCredentials()
+}
+
+interface IDashboardView <<Interface>> {
+    + displayDashboard()
+    + refreshData()
+    + updateWidgets()
+}
+
+interface IVehicleManageable <<Interface>> {
+    + addVehicle()
+    + updateVehicle()
+    + deleteVehicle()
+}
+
+interface IDriverManageable <<Interface>> {
+    + addDriver()
+    + updateDriver()
+    + assignDriver()
+}
+
+interface IReservationManageable <<Interface>> {
+    + createReservation()
+    + updateReservation()
+    + cancelReservation()
+}
+
+interface IApprovable <<Interface>> {
+    + approveRequest()
+    + rejectRequest()
+    + forwardRequest()
+}
+
+interface IMaintenanceManageable <<Interface>> {
+    + scheduleMaintenance()
+    + completeMaintenance()
+    + viewHistory()
+}
+
+interface IReportable <<Interface>> {
+    + generateReport()
+    + exportReport()
+    + viewStatistics()
+}
+
+interface INotifiable <<Interface>> {
+    + sendNotification()
+    + receiveNotification()
+}
+
+interface IUserManageable <<Interface>> {
+    + createUser()
+    + updateUser()
+    + deleteUser()
+}
+
+' ==================== USER CLASSES ====================
+
+abstract class User <<Entity>> {
+    - userId: String
+    - name: String
+    - email: String
+    + getId()
+    + getRole()
+    + updateProfile()
+}
+
+class Admin <<Entity>> {
+    - adminId: String
+    - permissions: String[]
+    + manageSystem()
+}
+
+class Lecturer <<Entity>> {
+    - lecturerId: String
+    - facultyId: String
+    + requestVehicle()
+}
+
+class HOD <<Entity>> {
+    - hodId: String
+    - departmentId: String
+    + approveDepartment()
+}
+
+class Dean <<Entity>> {
+    - deanId: String
+    - facultyId: String
+    + approveFaculty()
+}
+
+class SAR <<Entity>> {
+    - sarId: String
+    + assignResources()
+}
+
+class Registrar <<Entity>> {
+    - registrarId: String
+    + finalizeApproval()
+}
+
+' ==================== DOMAIN CLASSES ====================
+
+class Vehicle <<Entity>> {
+    - vehicleId: String
+    - registrationNumber: String
+    - status: String
+    + updateStatus()
+    + checkAvailability()
+}
+
+class Reservation <<Entity>> {
+    - reservationId: String
+    - purpose: String
+    - status: String
+    + submit()
+    + cancel()
+}
+
+class Maintenance <<Entity>> {
+    - maintenanceId: String
+    - serviceType: String
+    - cost: Double
+    + schedule()
+    + complete()
+}
+
+' ==================== RELATIONSHIPS ====================
+
+' User Hierarchy (Inheritance)
+User <|-- Admin
+User <|-- Lecturer
+User <|-- HOD
+User <|-- Dean
+User <|-- SAR
+User <|-- Registrar
+
+' User implements IAuthenticatable (Interface Realization - dashed line)
+User .up.|> IAuthenticatable
+
+' Admin Interface Implementation (Dashed lines - reduced clashing)
+Admin .up.|> IUserManageable
+Admin .up.|> IVehicleManageable
+Admin .left.|> IDriverManageable
+Admin .left.|> IMaintenanceManageable
+Admin .right.|> IReportable
+Admin .right.|> IDashboardView
+
+' Lecturer Interface Implementation (Dashed lines)
+Lecturer .up.|> IReservationManageable
+Lecturer .right.|> IDashboardView
+Lecturer .down.|> INotifiable
+
+' HOD Interface Implementation (Dashed lines)
+HOD .up.|> IApprovable
+HOD .right.|> IReportable
+HOD .down.|> IDashboardView
+
+' Dean Interface Implementation (Dashed lines)
+Dean .up.|> IApprovable
+Dean .up.|> IReportable
+Dean .right.|> IDashboardView
+
+' SAR Interface Implementation (Dashed lines)
+SAR .up.|> IApprovable
+SAR .left.|> IVehicleManageable
+SAR .left.|> IDriverManageable
+SAR .down.|> IMaintenanceManageable
+SAR .right.|> IDashboardView
+
+' Registrar Interface Implementation (Dashed lines)
+Registrar .up.|> IApprovable
+Registrar .right.|> IReportable
+Registrar .left.|> IVehicleManageable
+Registrar .down.|> IDashboardView
+
+' Domain Classes and Interfaces (Dashed lines)
+Vehicle .up.|> IVehicleManageable
+Reservation .up.|> IReservationManageable
+Maintenance .up.|> IMaintenanceManageable
+
+' Reservation relationships (Association - solid line)
+Lecturer "1" -down- "0..M" Reservation : creates
+Reservation "0..M" -right- "1" Vehicle : uses
+
+' Maintenance relationship (Composition - filled diamond)
+Vehicle "1" *-down- "0..M" Maintenance : has
+
+@enduml

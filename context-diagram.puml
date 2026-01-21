@@ -1,0 +1,79 @@
+@startuml Vehicle_Management_System_Context_Diagram
+
+' A4 Configuration
+skinparam dpi 150
+skinparam pageMargin 10
+skinparam ranksep 70
+skinparam nodesep 70
+skinparam shadowing true
+skinparam backgroundColor #FFFFFF
+skinparam monochrome true
+
+title University of Kelaniya - Vehicle Management System\nContext Diagram (Level 0)
+
+' Style Settings
+skinparam rectangle {
+  BorderColor #000000
+  FontColor #000000
+  FontSize 14
+  FontStyle bold
+  RoundCorner 15
+  Shadowing true
+  Padding 8
+}
+
+skinparam actorStyle awesome
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam actorFontSize 14
+
+' Human Actors
+actor "Lecturer" as Lecturer
+actor "Head of Department\n(HOD)" as HOD
+actor "Dean" as Dean
+actor "Senior Assistant\nRegistrar (SAR)" as SAR
+actor "Registrar" as Registrar
+actor "Admin" as Admin
+actor "Driver" as Driver
+
+' External Systems
+rectangle "SMS Gateway" as SMS
+rectangle "University\nDatabase" as UniDB
+rectangle "Report\nGenerator" as ReportGen
+rectangle "Email Server" as EmailSys
+
+' Main System
+rectangle "Vehicle Management System (VMS)" as VMS {
+  rectangle "Reservation\nManagement" as RM
+  rectangle "Approval\nWorkflow" as AW
+  rectangle "Vehicle & Driver\nManagement" as VDM
+  rectangle "Maintenance &\nIssue Reporting" as MM
+  rectangle "Notification &\nReporting" as NRS
+  rectangle "System\nConfiguration" as SC
+}
+
+' Actor to System
+Lecturer --> RM : Create Reservation\nTrack Status
+HOD --> AW : Approve/Reject\n(Level 1)
+Dean --> AW : Approve/Reject\n(Level 2)
+SAR --> VDM : Assign Vehicle\nAssign Driver
+Registrar --> AW : Final Approval\n(Level 3)
+Admin --> SC : Manage System\nUser Roles
+Driver --> MM : View Assignments\nReport Issues
+
+' System to External
+NRS --> SMS : Send SMS
+NRS --> EmailSys : Send Email
+NRS --> ReportGen : Generate Reports
+VMS --> UniDB : Retrieve Data
+UniDB --> VMS : Staff Info
+
+' System to Actors
+NRS --> Lecturer : Notifications
+NRS --> HOD : Notifications
+NRS --> Dean : Notifications
+NRS --> SAR : Notifications
+NRS --> Registrar : Notifications
+NRS --> Driver : Notifications
+
+@enduml
