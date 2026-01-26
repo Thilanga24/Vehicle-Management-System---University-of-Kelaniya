@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAR Dashboard - UoK VMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-bg: #0f172a;
+            --secondary-bg: #1e293b;
+            --card-bg: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-orange: #f97316;
+        }
+        
+        body {
+            background: var(--primary-bg);
+            color: var(--text-primary);
+        }
+        
+        .card-gradient {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .nav-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            color: #e2e8f0;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(55, 65, 81, 0.3);
+        }
+        
+        .nav-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+        
+        .btn-primary {
+            background: var(--accent-blue);
+            border: none;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+        
+        .btn-approve {
+            background: var(--accent-green);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-approve:hover {
+            background: #059669;
+        }
+        
+        .btn-reject {
+            background: var(--accent-red);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-reject:hover {
+            background: #dc2626;
+        }
+        
+        .btn-forward {
+            background: var(--accent-orange);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-forward:hover {
+            background: #ea580c;
+        }
+        
+        .sidebar {
+            background: var(--secondary-bg);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .status-pending { color: var(--accent-yellow); }
+        .status-approved { color: var(--accent-green); }
+        .status-rejected { color: var(--accent-red); }
+        .status-forwarded { color: var(--accent-orange); }
+    </style>
+</head>
+<body>
+    <div class="flex h-screen">
+        <!-- Left Sidebar -->
+        <div class="w-80 fixed h-screen card-gradient border-r border-gray-600 overflow-y-auto">
+            <div class="p-6 border-b border-gray-600">
+                <h1 class="text-2xl font-bold text-white mb-2">SAR Dashboard</h1>
+                <p class="text-sm text-gray-300">Senior Assistant Registrar Panel</p>
+            </div>
+            
+            <nav class="p-4 space-y-2 pb-24">
+                <div class="nav-item active p-4 cursor-pointer" onclick="showSection('dashboard')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-tachometer-alt text-lg"></i>
+                        <div>
+                            <div class="font-medium">Dashboard</div>
+                            <div class="text-xs text-gray-300">Overview & metrics</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="goToPage('vehicle-management.html')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-car text-lg"></i>
+                        <div>
+                            <div class="font-medium">Vehicles</div>
+                            <div class="text-xs text-gray-300">Fleet management</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="goToPage('driver-management.html')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-users text-lg"></i>
+                        <div>
+                            <div class="font-medium">Drivers</div>
+                            <div class="text-xs text-gray-300">Driver management</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="goToPage('maintenance-management.html')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-tools text-lg"></i>
+                        <div>
+                            <div class="font-medium">Maintenance</div>
+                            <div class="text-xs text-gray-300">Vehicle maintenance</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="goToPage('reports-analytics.html')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-chart-bar text-lg"></i>
+                        <div>
+                            <div class="font-medium">Reports & Analytics</div>
+                            <div class="text-xs text-gray-300">System analytics</div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Fixed Logout Button at Bottom -->
+        <div class="fixed bottom-0 left-0 w-80 p-4 bg-slate-800 border-t border-gray-600">
+            <button onclick="logout()" class="w-full p-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition duration-200">
+                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="ml-80 flex-1 p-8 overflow-y-auto">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">Good Morning, Ms. Rathnayake 👋</h1>
+                    <p class="text-gray-400">Welcome back to your administrative management dashboard</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <input type="text" placeholder="Search reservations, vehicles, drivers..." 
+                               class="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 pr-10 text-sm focus:outline-none focus:border-blue-500">
+                        <svg class="w-4 h-4 absolute right-3 top-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <div class="relative">
+                        <button class="bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center">
+                            <span class="text-xs font-bold">8</span>
+                        </button>
+                    </div>
+                    <div class="w-10 h-10 bg-orange-600 rounded-full flex items-center justify-center">
+                        <span class="text-sm font-medium">SR</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Section (Default View) -->
+            <div id="dashboard-section" class="content-section">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Admin Pending Approvals -->
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="bg-yellow-500 bg-opacity-20 p-3 rounded-lg">
+                            <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold">18</p>
+                            <p class="text-xs text-gray-400">↑ +6 from yesterday</p>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-medium text-gray-400 mb-1">Admin Approvals</h3>
+                    <p class="text-yellow-500 text-sm">⚠️ SAR Decision Required</p>
+                </div>
+
+                <!-- Fleet Vehicles -->
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="bg-blue-500 bg-opacity-20 p-3 rounded-lg">
+                            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-7 9 7M4 10h16v11H4V10z" />
+                            </svg>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold">24</p>
+                            <p class="text-xs text-gray-400">🚗 Available: 18</p>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-medium text-gray-400 mb-1">Total Fleet</h3>
+                    <p class="text-blue-500 text-sm">🚙 University vehicles</p>
+                </div>
+
+                <!-- Active Drivers -->
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="bg-green-500 bg-opacity-20 p-3 rounded-lg">
+                            <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold">16</p>
+                            <p class="text-xs text-gray-400">👨‍💼 On duty: 12</p>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-medium text-gray-400 mb-1">Active Drivers</h3>
+                    <p class="text-green-500 text-sm">🚙 Assigned drivers</p>
+                </div>
+
+                <!-- Maintenance Alerts -->
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="bg-red-500 bg-opacity-20 p-3 rounded-lg">
+                            <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold">5</p>
+                            <p class="text-xs text-gray-400">🔧 Urgent: 2</p>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-medium text-gray-400 mb-1">Maintenance Alerts</h3>
+                    <p class="text-red-500 text-sm">⚠️ Needs attention</p>
+                </div>
+            </div>
+
+            <!-- Administrative Approvals & Fleet Management -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Administrative Approvals -->
+                <div class="card-gradient p-6 rounded-xl">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold">🏛️ Administrative Approvals</h2>
+                        <button class="btn-primary px-4 py-2 rounded-lg text-sm">View All</button>
+                    </div>
+                    <div class="space-y-4">
+                        <!-- Approval Item 1 - Short Distance (<=100km) -->
+                        <div class="bg-gray-800 p-4 rounded-lg border border-gray-700">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-medium">Local Conference Trip</h3>
+                                    <p class="text-sm text-gray-400">Faculty of Science • Distance: 45km</p>
+                                    <p class="text-xs text-gray-500 mt-1">From Dean: 2 hours ago</p>
+                                </div>
+                                <span class="status-pending text-xs px-2 py-1 bg-yellow-900 rounded-full">SAR Decision</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm mb-4">
+                                <div>
+                                    <p class="text-gray-400">Date & Time</p>
+                                    <p>Oct 16, 2025 • 09:00 AM</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400">Participants</p>
+                                    <p>15 Academic Staff</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400">Destination</p>
+                                    <p>Mount Lavinia Hotel</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400">Vehicle Required</p>
+                                    <p>1 Bus</p>
+                                </div>
+                            </div>
+                            <div class="bg-blue-900 p-2 rounded text-xs mb-3">
+                                <p>📏 <strong>Distance ≤100km:</strong> SAR can make final decision</p>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="btn-approve px-4 py-2 rounded-lg text-sm flex-1">✅ Final Approve</button>
+                                <button class="btn-reject px-4 py-2 rounded-lg text-sm flex-1">❌ Reject</button>
+                            </div>
+                        </div>
+
+                        <!-- Approval Item 2 - Long Distance (>100km) -->
+                        <div class="bg-gray-800 p-4 rounded-lg border border-gray-700">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-medium">Inter-University Research</h3>
+                                    <p class="text-sm text-gray-400">Faculty of Humanities • Distance: 180km</p>
+                                    <p class="text-xs text-gray-500 mt-1">From Dean: 1 hour ago</p>
+                                </div>
+                                <span class="status-pending text-xs px-2 py-1 bg-yellow-900 rounded-full">SAR Review</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm mb-4">
+                                <div>
+                                    <p class="text-gray-400">Date & Time</p>
+                                    <p>Oct 20-22, 2025</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400">Participants</p>
+                                    <p>8 Researchers</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400">Destination</p>
+                                    <p>Kandy University</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400">Vehicle Required</p>
+                                    <p>1 Van (3 days)</p>
+                                </div>
+                            </div>
+                            <div class="bg-orange-900 p-2 rounded text-xs mb-3">
+                                <p>📏 <strong>Distance >100km:</strong> Must forward to Registrar for final approval</p>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="btn-forward px-4 py-2 rounded-lg text-sm flex-1">📤 Forward to Registrar</button>
+                                <button class="btn-reject px-4 py-2 rounded-lg text-sm flex-1">❌ Reject</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fleet Management Overview -->
+                <div class="card-gradient p-6 rounded-xl">
+                    <h2 class="text-xl font-bold mb-6">🚗 Fleet Management Overview</h2>
+                    
+                    <!-- Vehicle Status -->
+                    <div class="mb-6">
+                        <h3 class="font-medium mb-4">Vehicle Status</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                                    <span class="text-sm">Available</span>
+                                </div>
+                                <span class="text-lg font-bold text-green-400">18</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-red-500 rounded-full mr-3"></div>
+                                    <span class="text-sm">In Use</span>
+                                </div>
+                                <span class="text-lg font-bold text-red-400">4</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-yellow-500 rounded-full mr-3"></div>
+                                    <span class="text-sm">Maintenance</span>
+                                </div>
+                                <span class="text-lg font-bold text-yellow-400">2</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Maintenance Alerts -->
+                    <div>
+                        <h3 class="font-medium mb-4">Urgent Maintenance Alerts</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-3 p-3 bg-red-900 bg-opacity-30 rounded-lg">
+                                <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium">Toyota Hiace (SP-1234)</p>
+                                    <p class="text-xs text-gray-400">Engine service overdue - 15 days</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-yellow-900 bg-opacity-30 rounded-lg">
+                                <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium">Honda Civic (SP-5678)</p>
+                                    <p class="text-xs text-gray-400">Tire replacement needed</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-blue-900 bg-opacity-30 rounded-lg">
+                                <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium">Toyota Prado (SP-9012)</p>
+                                    <p class="text-xs text-gray-400">Scheduled maintenance next week</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Driver Management & Quick Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Driver Management -->
+                <div class="card-gradient p-6 rounded-xl">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold">👨‍💼 Driver Management</h2>
+                        <button class="btn-primary px-4 py-2 rounded-lg text-sm">+ Add Driver</button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-gray-800 rounded-lg">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center mr-3">
+                                    <span class="text-sm font-medium">KP</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium">Kamal Perera</p>
+                                    <p class="text-sm text-gray-400">License: B1234567</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs px-2 py-1 bg-green-900 rounded-full text-green-400">Available</span>
+                                <p class="text-xs text-gray-400 mt-1">Toyota Hiace</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-4 bg-gray-800 rounded-lg">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center mr-3">
+                                    <span class="text-sm font-medium">NS</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium">Nimal Silva</p>
+                                    <p class="text-sm text-gray-400">License: B7654321</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs px-2 py-1 bg-red-900 rounded-full text-red-400">On Trip</span>
+                                <p class="text-xs text-gray-400 mt-1">Honda Civic</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-4 bg-gray-800 rounded-lg">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center mr-3">
+                                    <span class="text-sm font-medium">RF</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium">Rohan Fernando</p>
+                                    <p class="text-sm text-gray-400">License: B9876543</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs px-2 py-1 bg-green-900 rounded-full text-green-400">Available</span>
+                                <p class="text-xs text-gray-400 mt-1">Toyota Prado</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions & Reports -->
+                <div class="card-gradient p-6 rounded-xl">
+                    <h2 class="text-xl font-bold mb-6">⚡ Quick Actions</h2>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <button class="btn-primary px-4 py-3 rounded-lg text-sm text-center" onclick="goToPage('vehicle-management.html')">
+                            <svg class="w-5 h-5 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                            </svg>
+                            Add Vehicle
+                        </button>
+                        <button class="btn-primary px-4 py-3 rounded-lg text-sm text-center" onclick="goToPage('driver-management.html')">
+                            <svg class="w-5 h-5 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                            </svg>
+                            Add Driver
+                        </button>
+                        <button class="btn-primary px-4 py-3 rounded-lg text-sm text-center" onclick="goToPage('maintenance-management.html')">
+                            <svg class="w-5 h-5 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            Maintenance Alert
+                        </button>
+                        <button class="btn-primary px-4 py-3 rounded-lg text-sm text-center" onclick="goToPage('reports-analytics.html')">
+                            <svg class="w-5 h-5 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                            Generate Report
+                        </button>
+                    </div>
+
+                    <!-- Monthly Statistics -->
+                    <div>
+                        <h3 class="font-medium mb-4">Monthly Statistics</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-400">Fuel Cost</span>
+                                <span class="text-sm font-medium">LKR 2,45,000</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-400">Maintenance Cost</span>
+                                <span class="text-sm font-medium">LKR 85,000</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-400">Total KM Covered</span>
+                                <span class="text-sm font-medium">12,450 km</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-400">Trips Completed</span>
+                                <span class="text-sm font-medium">156</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+            <!-- End Dashboard Section -->
+
+            <!-- Admin Approvals Section -->
+            <div id="approvals-section" class="content-section" style="display: none;">
+                <div class="card-gradient p-6 rounded-xl mb-8">
+                    <h2 class="text-2xl font-bold mb-6">🏛️ Administrative Approvals</h2>
+                    <p class="text-gray-400">Complete administrative approvals interface will be displayed here.</p>
+                </div>
+            </div>
+
+            <!-- Vehicles Section -->
+            <div id="vehicles-section" class="content-section" style="display: none;">
+                <div class="card-gradient p-6 rounded-xl mb-8">
+                    <h2 class="text-2xl font-bold mb-6">🚗 Vehicle Management</h2>
+                    <p class="text-gray-400">Complete vehicle management interface will be displayed here.</p>
+                </div>
+            </div>
+
+            <!-- Drivers Section -->
+            <div id="drivers-section" class="content-section" style="display: none;">
+                <div class="card-gradient p-6 rounded-xl mb-8">
+                    <h2 class="text-2xl font-bold mb-6">👨‍💼 Driver Management</h2>
+                    <p class="text-gray-400">Complete driver management interface will be displayed here.</p>
+                </div>
+            </div>
+
+            <!-- Reservations Section -->
+            <div id="reservations-section" class="content-section" style="display: none;">
+                <div class="card-gradient p-6 rounded-xl mb-8">
+                    <h2 class="text-2xl font-bold mb-6">📅 Reservations</h2>
+                    <p class="text-gray-400">Complete reservations management interface will be displayed here.</p>
+                </div>
+            </div>
+
+            <!-- Maintenance Section -->
+            <div id="maintenance-section" class="content-section" style="display: none;">
+                <div class="card-gradient p-6 rounded-xl mb-8">
+                    <h2 class="text-2xl font-bold mb-6">🔧 Maintenance</h2>
+                    <p class="text-gray-400">Complete maintenance management interface will be displayed here.</p>
+                </div>
+            </div>
+
+            <!-- Reports Section -->
+            <div id="reports-section" class="content-section" style="display: none;">
+                <div class="card-gradient p-6 rounded-xl mb-8">
+                    <h2 class="text-2xl font-bold mb-6">📊 Reports & Analytics</h2>
+                    <p class="text-gray-400">Complete reports and analytics interface will be displayed here.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function goToPage(path) {
+            window.location.href = path;
+        }
+
+        // Session validation
+        window.addEventListener('load', function() {
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            const userRole = sessionStorage.getItem('userRole');
+            
+            if (!isLoggedIn || isLoggedIn !== 'true') {
+                alert('Please log in to access the dashboard.');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            if (userRole !== 'sar') {
+                alert('Access denied. SAR privileges required.');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            const userName = sessionStorage.getItem('userName');
+            if (userName) {
+                const userNameElements = document.querySelectorAll('.text-sm.text-gray-400');
+                userNameElements.forEach(el => {
+                    if (el.textContent.includes('SAR')) {
+                        el.textContent = userName;
+                    }
+                });
+            }
+        });
+
+        function logout() {
+            sessionStorage.clear();
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        // Navigation section switching
+        function showSection(sectionId) {
+            // Remove active class from all nav items
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add active class to clicked nav item
+            event.currentTarget.classList.add('active');
+            
+            // Hide all sections
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Show the selected section
+            const targetSection = document.getElementById(sectionId + '-section');
+            if (targetSection) {
+                targetSection.style.display = 'block';
+            }
+        }
+        
+        // Dashboard interactivity
+        document.addEventListener('DOMContentLoaded', function() {
+            // Handle approval actions
+            const approveButtons = document.querySelectorAll('.btn-approve');
+            const rejectButtons = document.querySelectorAll('.btn-reject');
+            const forwardButtons = document.querySelectorAll('.btn-forward');
+            
+            approveButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    alert('Administrative reservation approved successfully!');
+                });
+            });
+            
+            rejectButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const reason = prompt('Please provide a reason for rejection:');
+                    if (reason) {
+                        alert('Administrative reservation rejected with reason: ' + reason);
+                    }
+                });
+            });
+            
+            forwardButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const comment = prompt('Add comment for Registrar (optional):');
+                    alert('Reservation forwarded to Registrar for final approval' + (comment ? ' with comment: ' + comment : ''));
+                });
+            });
+            
+            // Handle tab switching
+            const tabButtons = document.querySelectorAll('button[class*="px-4 py-2"]');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active class from all tabs
+                    tabButtons.forEach(tab => {
+                        tab.classList.remove('bg-orange-600', 'text-white');
+                        tab.classList.add('text-gray-400');
+                    });
+                    
+                    // Add active class to clicked tab
+                    this.classList.remove('text-gray-400');
+                    this.classList.add('bg-orange-600', 'text-white');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Management System - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 4px 0 24px rgba(0,0,0,0.12);
+            z-index: 1000;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+
+        .logo {
+            padding: 30px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 10px;
+        }
+
+        .logo-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .logo-text h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .menu-section {
+            padding: 20px 15px 10px;
+        }
+
+        .menu-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0 15px 10px;
+        }
+
+        .menu-item {
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-radius: 10px;
+            margin: 4px 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: scaleY(0);
+            transition: transform 0.3s;
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateX(4px);
+        }
+
+        .menu-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+            border-left: 3px solid #667eea;
+        }
+
+        .menu-item i {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .menu-item span {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            background: #f8fafc;
+        }
+
+        /* Top Navigation Bar */
+        .top-nav {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            color: #1e293b;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .welcome p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .top-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding: 10px 15px 10px 45px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            width: 300px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 22px;
+            color: #64748b;
+            transition: color 0.3s;
+        }
+
+        .notification-icon:hover {
+            color: #667eea;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: linear-gradient(135deg, #f43f5e 0%, #dc2626 100%);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(244, 63, 94, 0.4);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 8px 15px;
+            border-radius: 12px;
+            transition: background 0.3s;
+        }
+
+        .user-profile:hover {
+            background: #f1f5f9;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .user-info h4 {
+            font-size: 14px;
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        .user-info p {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* Content Area */
+        .content-area {
+            padding: 30px 40px;
+        }
+
+        /* Section Tabs */
+        .section-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .section-tabs::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .section-tabs::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+
+        .tab-button {
+            padding: 15px 25px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #475569;
+            white-space: nowrap;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .tab-button i {
+            font-size: 18px;
+        }
+
+        .tab-button:hover {
+            border-color: #667eea;
+            color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            border: 1px solid #f1f5f9;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--gradient-start), var(--gradient-end));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+        }
+
+        .stat-info h3 {
+            font-size: 36px;
+            color: #1e293b;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .stat-info p {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-change.positive {
+            color: #10b981;
+        }
+
+        .stat-change.negative {
+            color: #ef4444;
+        }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            background: var(--icon-bg);
+            box-shadow: 0 8px 16px var(--icon-shadow);
+        }
+
+        /* Section Container */
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 30px;
+            border: 1px solid #f1f5f9;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .section-header h2 {
+            font-size: 22px;
+            color: #1e293b;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-header i {
+            font-size: 24px;
+            color: #667eea;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-outline {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Vehicle Grid */
+        .vehicle-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .vehicle-card {
+            background: white;
+            border: 2px solid #f1f5f9;
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vehicle-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .vehicle-card:hover {
+            box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+            transform: translateY(-6px);
+            border-color: #667eea;
+        }
+
+        .vehicle-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .vehicle-status {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-available {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+
+        .status-booked {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #991b1b;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+        }
+
+        .status-maintenance {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #92400e;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+        }
+
+        .vehicle-icon {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .vehicle-info h3 {
+            font-size: 20px;
+            color: #1e293b;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .vehicle-details {
+            color: #64748b;
+            font-size: 14px;
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .vehicle-details i {
+            width: 18px;
+            color: #94a3b8;
+        }
+
+        .vehicle-details strong {
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        .vehicle-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .btn-small {
+            padding: 10px 18px;
+            font-size: 13px;
+            flex: 1;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-item label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .filter-item input,
+        .filter-item select {
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+            min-width: 180px;
+        }
+
+        .filter-item input:focus,
+        .filter-item select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Table Styles */
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .data-table thead {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+
+        .data-table th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 700;
+            color: #475569;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .data-table tbody tr {
+            transition: all 0.2s;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* Action Buttons in Table */
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .action-btn-view {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .action-btn-view:hover {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .action-btn-edit {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .action-btn-edit:hover {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .action-btn-delete {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .action-btn-delete:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            color: #cbd5e1;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            color: #475569;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+
+            .logo-text, .menu-item span, .menu-section-title {
+                display: none;
+            }
+
+            .logo-content {
+                justify-content: center;
+            }
+
+            .menu-item {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-area {
+                padding: 20px;
+            }
+
+            .top-nav {
+                padding: 15px 20px;
+            }
+
+            .search-box {
+                display: none;
+            }
+
+            .section-tabs {
+                flex-wrap: nowrap;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .vehicle-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-content">
+                    <div class="logo-icon">
+                        <i class="fas fa-car-side"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h2>VMS Pro</h2>
+                        <p>Vehicle Management</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">Main</div>
+                <div class="menu-item active" onclick="showTab('dashboard')">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="menu-item" onclick="showTab('reservations')">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>My Reservations</span>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">Management</div>
+                <div class="menu-item" onclick="showTab('vehicles')">
+                    <i class="fas fa-car"></i>
+                    <span>Vehicles</span>
+                </div>
+                <div class="menu-item" onclick="showTab('drivers')">
+                    <i class="fas fa-user-tie"></i>
+                    <span>Drivers</span>
+                </div>
+                <div class="menu-item" onclick="showTab('maintenance')">
+                    <i class="fas fa-tools"></i>
+                    <span>Maintenance</span>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">Analytics</div>
+                <div class="menu-item" onclick="showTab('reports')">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Reports</span>
+                </div>
+                <div class="menu-item" onclick="showTab('analytics')">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Analytics</span>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-section-title">System</div>
+                <div class="menu-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </div>
+                <div class="menu-item" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Navigation -->
+            <div class="top-nav">
+                <div class="welcome">
+                    <h1>Good Morning, Dr. Silva 👋</h1>
+                    <p>Welcome back to your vehicle management dashboard</p>
+                </div>
+                <div class="top-nav-right">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search vehicles, drivers, bookings...">
+                    </div>
+                    <div class="notification-icon">
+                        <i class="fas fa-bell"></i>
+                        <div class="notification-badge">5</div>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar">DS</div>
+                        <div class="user-info">
+                            <h4>Dr. Silva</h4>
+                            <p>Senior Lecturer</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Section Tabs -->
+                <div class="section-tabs">
+                    <button class="tab-button active" onclick="switchTab('overview', this)">
+                        <i class="fas fa-th-large"></i>
+                        <span>Overview</span>
+                    </button>
+                    <button class="tab-button" onclick="switchTab('vehicles-tab', this)">
+                        <i class="fas fa-car"></i>
+                        <span>Vehicles</span>
+                    </button>
+                    <button class="tab-button" onclick="switchTab('drivers-tab', this)">
+                        <i class="fas fa-user-tie"></i>
+                        <span>Drivers</span>
+                    </button>
+                    <button class="tab-button" onclick="switchTab('reservations-tab', this)">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Reservations</span>
+                    </button>
+                    <button class="tab-button" onclick="switchTab('maintenance-tab', this)">
+                        <i class="fas fa-wrench"></i>
+                        <span>Maintenance</span>
+                    </button>
+                    <button class="tab-button" onclick="switchTab('reports-tab', this)">
+                        <i class="fas fa-file-chart"></i>
+                        <span>Reports</span>
+                    </button>
+                </div>
+
+                <!-- Overview Tab -->
+                <div class="tab-content active" id="overview">
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card" style="--gradient-start: #10b981; --gradient-end: #059669; --icon-bg: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); --icon-shadow: rgba(16, 185, 129, 0.2);">
+                            <div class="stat-info">
+                                <h3>12</h3>
+                                <p>Available Vehicles</p>
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>+2 from yesterday</span>
+                                </div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="--gradient-start: #3b82f6; --gradient-end: #2563eb; --icon-bg: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); --icon-shadow: rgba(59, 130, 246, 0.2);">
+                            <div class="stat-info">
+                                <h3>5</h3>
+                                <p>Vehicles In Use</p>
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>Active trips</span>
+                                </div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-car-side"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="--gradient-start: #f59e0b; --gradient-end: #d97706; --icon-bg: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); --icon-shadow: rgba(245, 158, 11, 0.2);">
+                            <div class="stat-info">
+                                <h3>3</h3>
+                                <p>Pending Approvals</p>
+                                <div class="stat-change">
+                                    <i class="fas fa-clock"></i>
+                                    <span>Awaiting review</span>
+                                </div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-hourglass-half"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="--gradient-start: #ef4444; --gradient-end: #dc2626; --icon-bg: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); --icon-shadow: rgba(239, 68, 68, 0.2);">
+                            <div class="stat-info">
+                                <h3>2</h3>
+                                <p>Under Maintenance</p>
+                                <div class="stat-change negative">
+                                    <i class="fas fa-arrow-down"></i>
+                                    <span>-1 from last week</span>
+                                </div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-tools"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Real-Time Vehicle Availability -->
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>
+                                <i class="fas fa-car"></i>
+                                Real-Time Vehicle Availability
+                            </h2>
+                            <div class="filter-section" style="margin: 0;">
+                                <div class="filter-item">
+                                    <label>Select Date:</label>
+                                    <input type="date" id="availabilityDate" onchange="updateAvailability()">
+                                </div>
+                                <button class="btn btn-primary" onclick="updateAvailability()">
+                                    <i class="fas fa-sync-alt"></i>
+                                    Refresh
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="vehicle-grid" id="vehicleGrid">
+                            <!-- Vehicle Cards -->
+                            <div class="vehicle-card">
+                                <span class="vehicle-status status-available">Available</span>
+                                <div class="vehicle-icon">🚐</div>
+                                <div class="vehicle-info">
+                                    <h3>Toyota Hiace</h3>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-id-card"></i>
+                                        <strong>Reg:</strong> CAB-1234
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-users"></i>
+                                        <strong>Seats:</strong> 15 passengers
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-user-tie"></i>
+                                        <strong>Driver:</strong> Mr. Perera
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-star"></i>
+                                        <strong>Condition:</strong> Excellent
+                                    </p>
+                                </div>
+                                <div class="vehicle-actions">
+                                    <button class="btn btn-secondary btn-small" onclick="bookVehicle('CAB-1234')">
+                                        <i class="fas fa-calendar-plus"></i>
+                                        Book
+                                    </button>
+                                    <button class="btn btn-outline btn-small" onclick="viewDetails('CAB-1234')">
+                                        <i class="fas fa-info-circle"></i>
+                                        Details
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="vehicle-card">
+                                <span class="vehicle-status status-booked">In Use</span>
+                                <div class="vehicle-icon">🚗</div>
+                                <div class="vehicle-info">
+                                    <h3>Honda Civic</h3>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-id-card"></i>
+                                        <strong>Reg:</strong> CAA-5678
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-users"></i>
+                                        <strong>Seats:</strong> 4 passengers
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-user-tie"></i>
+                                        <strong>Driver:</strong> Mr. Silva
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-clock"></i>
+                                        <strong>Return:</strong> 3:00 PM Today
+                                    </p>
+                                </div>
+                                <div class="vehicle-actions">
+                                    <button class="btn btn-outline btn-small" onclick="viewDetails('CAA-5678')" style="width: 100%;">
+                                        <i class="fas fa-info-circle"></i>
+                                        View Details
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="vehicle-card">
+                                <span class="vehicle-status status-available">Available</span>
+                                <div class="vehicle-icon">🚙</div>
+                                <div class="vehicle-info">
+                                    <h3>Toyota Prado</h3>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-id-card"></i>
+                                        <strong>Reg:</strong> CAC-9012
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-users"></i>
+                                        <strong>Seats:</strong> 7 passengers
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-user-tie"></i>
+                                        <strong>Driver:</strong> Mr. Fernando
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-star"></i>
+                                        <strong>Condition:</strong> Good
+                                    </p>
+                                </div>
+                                <div class="vehicle-actions">
+                                    <button class="btn btn-secondary btn-small" onclick="bookVehicle('CAC-9012')">
+                                        <i class="fas fa-calendar-plus"></i>
+                                        Book
+                                    </button>
+                                    <button class="btn btn-outline btn-small" onclick="viewDetails('CAC-9012')">
+                                        <i class="fas fa-info-circle"></i>
+                                        Details
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="vehicle-card">
+                                <span class="vehicle-status status-maintenance">Maintenance</span>
+                                <div class="vehicle-icon">🚐</div>
+                                <div class="vehicle-info">
+                                    <h3>Nissan Caravan</h3>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-id-card"></i>
+                                        <strong>Reg:</strong> CAD-3456
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-users"></i>
+                                        <strong>Seats:</strong> 12 passengers
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-wrench"></i>
+                                        <strong>Issue:</strong> Engine service
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-calendar"></i>
+                                        <strong>Expected:</strong> Tomorrow
+                                    </p>
+                                </div>
+                                <div class="vehicle-actions">
+                                    <button class="btn btn-outline btn-small" onclick="viewDetails('CAD-3456')" style="width: 100%;">
+                                        <i class="fas fa-info-circle"></i>
+                                        View Details
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="vehicle-card">
+                                <span class="vehicle-status status-available">Available</span>
+                                <div class="vehicle-icon">🚗</div>
+                                <div class="vehicle-info">
+                                    <h3>Toyota Axio</h3>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-id-card"></i>
+                                        <strong>Reg:</strong> CAE-7890
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-users"></i>
+                                        <strong>Seats:</strong> 4 passengers
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-user-tie"></i>
+                                        <strong>Driver:</strong> Mr. Bandara
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-star"></i>
+                                        <strong>Condition:</strong> Excellent
+                                    </p>
+                                </div>
+                                <div class="vehicle-actions">
+                                    <button class="btn btn-secondary btn-small" onclick="bookVehicle('CAE-7890')">
+                                        <i class="fas fa-calendar-plus"></i>
+                                        Book
+                                    </button>
+                                    <button class="btn btn-outline btn-small" onclick="viewDetails('CAE-7890')">
+                                        <i class="fas fa-info-circle"></i>
+                                        Details
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="vehicle-card">
+                                <span class="vehicle-status status-booked">In Use</span>
+                                <div class="vehicle-icon">🚌</div>
+                                <div class="vehicle-info">
+                                    <h3>Rosa Bus</h3>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-id-card"></i>
+                                        <strong>Reg:</strong> CAF-2468
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-users"></i>
+                                        <strong>Seats:</strong> 32 passengers
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-user-tie"></i>
+                                        <strong>Driver:</strong> Mr. Jayasinghe
+                                    </p>
+                                    <p class="vehicle-details">
+                                        <i class="fas fa-clock"></i>
+                                        <strong>Return:</strong> 5:00 PM Today
+                                    </p>
+                                </div>
+                                <div class="vehicle-actions">
+                                    <button class="btn btn-outline btn-small" onclick="viewDetails('CAF-2468')" style="width: 100%;">
+                                        <i class="fas fa-info-circle"></i>
+                                        View Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vehicles Tab -->
+                <div class="tab-content" id="vehicles-tab">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>
+                                <i class="fas fa-car"></i>
+                                Vehicle Management
+                            </h2>
+                            <button class="btn btn-primary" onclick="addNewVehicle()">
+                                <i class="fas fa-plus"></i>
+                                Add New Vehicle
+                            </button>
+                        </div>
+
+                        <div class="filter-section">
+                            <div class="filter-item">
+                                <label>Filter by Status:</label>
+                                <select onchange="filterVehicles(this.value)">
+                                    <option value="all">All Vehicles</option>
+                                    <option value="available">Available</option>
+                                    <option value="in-use">In Use</option>
+                                    <option value="maintenance">Maintenance</option>
+                                </select>
+                            </div>
+                            <div class="filter-item">
+                                <label>Vehicle Type:</label>
+                                <select>
+                                    <option value="all">All Types</option>
+                                    <option value="car">Car</option>
+                                    <option value="van">Van</option>
+                                    <option value="bus">Bus</option>
+                                </select>
+                            </div>
+                            <div class="filter-item">
+                                <label>Search:</label>
+                                <input type="text" placeholder="Search by reg number...">
+                            </div>
+                        </div>
+
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Registration No</th>
+                                    <th>Vehicle Type</th>
+                                    <th>Seats</th>
+                                    <th>Driver</th>
+                                    <th>Condition</th>
+                                    <th>Status</th>
+                                    <th>Total Distance</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>CAB-1234</strong></td>
+                                    <td>Toyota Hiace (Van)</td>
+                                    <td>15</td>
+                                    <td>Mr. Perera</td>
+                                    <td>Excellent</td>
+                                    <td><span class="badge badge-success">Available</span></td>
+                                    <td>45,230 km</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn action-btn-view"><i class="fas fa-eye"></i></button>
+                                            <button class="action-btn action-btn-edit"><i class="fas fa-edit"></i></button>
+                                            <button class="action-btn action-btn-delete"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>CAA-5678</strong></td>
+                                    <td>Honda Civic (Car)</td>
+                                    <td>4</td>
+                                    <td>Mr. Silva</td>
+                                    <td>Good</td>
+                                    <td><span class="badge badge-info">In Use</span></td>
+                                    <td>62,150 km</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn action-btn-view"><i class="fas fa-eye"></i></button>
+                                            <button class="action-btn action-btn-edit"><i class="fas fa-edit"></i></button>
+                                            <button class="action-btn action-btn-delete"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>CAD-3456</strong></td>
+                                    <td>Nissan Caravan (Van)</td>
+                                    <td>12</td>
+                                    <td>Mr. Gunasekara</td>
+                                    <td>Fair</td>
+                                    <td><span class="badge badge-warning">Maintenance</span></td>
+                                    <td>78,900 km</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn action-btn-view"><i class="fas fa-eye"></i></button>
+                                            <button class="action-btn action-btn-edit"><i class="fas fa-edit"></i></button>
+                                            <button class="action-btn action-btn-delete"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Drivers Tab -->
+                <div class="tab-content" id="drivers-tab">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>
+                                <i class="fas fa-user-tie"></i>
+                                Driver Management
+                            </h2>
+                            <button class="btn btn-primary" onclick="addNewDriver()">
+                                <i class="fas fa-user-plus"></i>
+                                Add New Driver
+                            </button>
+                        </div>
+
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Driver Name</th>
+                                    <th>Age</th>
+                                    <th>Mobile Number</th>
+                                    <th>Residence</th>
+                                    <th>Assigned Vehicle</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Mr. Perera</strong></td>
+                                    <td>42</td>
+                                    <td>077-1234567</td>
+                                    <td>Colombo 07</td>
+                                    <td>CAB-1234 (Toyota Hiace)</td>
+                                    <td><span class="badge badge-success">Active</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn action-btn-view"><i class="fas fa-eye"></i></button>
+                                            <button class="action-btn action-btn-edit"><i class="fas fa-edit"></i></button>
+                                            <button class="action-btn action-btn-delete"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Mr. Silva</strong></td>
+                                    <td>38</td>
+                                    <td>077-9876543</td>
+                                    <td>Kelaniya</td>
+                                    <td>CAA-5678 (Honda Civic)</td>
+                                    <td><span class="badge badge-info">On Trip</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn action-btn-view"><i class="fas fa-eye"></i></button>
+                                            <button class="action-btn action-btn-edit"><i class="fas fa-edit"></i></button>
+                                            <button class="action-btn action-btn-delete"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Mr. Fernando</strong></td>
+                                    <td>45</td>
+                                    <td>077-5554321</td>
+                                    <td>Maharagama</td>
+                                    <td>CAC-9012 (Toyota Prado)</td>
+                                    <td><span class="badge badge-success">Active</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn action-btn-view"><i class="fas fa-eye"></i></button>
+                                            <button class="action-btn action-btn-edit"><i class="fas fa-edit"></i></button>
+                                            <button class="action-btn action-btn-delete"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reservations Tab -->
+                <div class="tab-content" id="reservations-tab">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>
+                                <i class="fas fa-calendar-check"></i>
+                                My Reservations
+                            </h2>
+                            <button class="btn btn-primary" onclick="newReservation()">
+                                <i class="fas fa-plus"></i>
+                                New Reservation
+                            </button>
+                        </div>
+
+                        <div class="filter-section">
+                            <div class="filter-item">
+                                <label>Filter by Status:</label>
+                                <select>
+                                    <option value="all">All Status</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="approved">Approved</option>
+                                    <option value="rejected">Rejected</option>
+                                    <option value="completed">Completed</option>
+                                </select>
+                            </div>
+                            <div class="filter-item">
+                                <label>Date From:</label>
+                                <input type="date">
+                            </div>
+                            <div class="filter-item">
+                                <label>Date To:</label>
+                                <input type="date">
+                            </div>
+                        </div>
+
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Vehicle</th>
+                                    <th>Destination</th>
+                                    <th>Date & Time</th>
+                                    <th>Distance</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>#RSV-2024-001</strong></td>
+                                    <td>CAB-1234 (Toyota Hiace)</td>
+                                    <td>Kandy - Field Trip</td>
+                                    <td>2024-12-20 | 8:00 AM</td>
+                                    <td>115 km</td>
+                                    <td><span class="badge badge-warning">Pending Dean Approval</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn action-btn-view"><i class="fas fa-eye"></i></button>
+                                            <button class="action-btn action-btn-delete"><i class="fas fa-times"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#RSV-2024-002</strong></td>
+                                    <td>CAE-7890 (Toyota Axio)</td>
+                                    <td>Colombo - Meeting</td>
+                                    <td>2024-12-18 | 2:00 PM</td>
+                                    <td>25 km</td>
+                                    <td><span class="badge badge-success">Approved</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn action-btn-view"><i class="fas fa-eye"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#RSV-2024-003</strong></td>
+                                    <td>CAA-5678 (Honda Civic)</td>
+                                    <td>Matara - Research</td>
+                                    <td>2024-12-15 | 9:00 AM</td>
+                                    <td>160 km</td>
+                                    <td><span class="badge badge-info">Completed</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn action-btn-view"><i class="fas fa-eye"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Maintenance Tab -->
+                <div class="tab-content" id="maintenance-tab">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>
+                                <i class="fas fa-wrench"></i>
+                                Maintenance Records
+                            </h2>
+                            <button class="btn btn-primary" onclick="reportMaintenance()">
+                                <i class="fas fa-plus"></i>
+                                Report Issue
+                            </button>
+                        </div>
+
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Vehicle</th>
+                                    <th>Issue Description</th>
+                                    <th>Severity</th>
+                                    <th>Reported Date</th>
+                                    <th>Expected Completion</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>CAD-3456</strong></td>
+                                    <td>Engine oil service required</td>
+                                    <td><span class="badge badge-warning">Medium</span></td>
+                                    <td>2024-12-16</td>
+                                    <td>2024-12-18</td>
+                                    <td><span class="badge badge-warning">In Progress</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn action-btn-view"><i class="fas fa-eye"></i></button>
+                                            <button class="action-btn action-btn-edit"><i class="fas fa-edit"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>CAB-1234</strong></td>
+                                    <td>Brake pad replacement</td>
+                                    <td><span class="badge badge-danger">High</span></td>
+                                    <td>2024-12-10</td>
+                                    <td>2024-12-11</td>
+                                    <td><span class="badge badge-success">Completed</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn action-btn-view"><i class="fas fa-eye"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reports Tab -->
+                <div class="tab-content" id="reports-tab">
+                    <div class="section">
+                        <div class="section-header">
+                            <h2>
+                                <i class="fas fa-chart-bar"></i>
+                                Generate Reports
+                            </h2>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="stat-card" style="--gradient-start: #f97316; --gradient-end: #ea580c; --icon-bg: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%); --icon-shadow: rgba(249, 115, 22, 0.2); cursor: pointer;" onclick="generateUtilizationReport()">
+                                <div class="stat-info">
+                                    <p>Utilization Report</p>
+                                    <div class="stat-change">
+                                        <i class="fas fa-download"></i>
+                                        <span>Click to generate</span>
+                                    </div>
+                                </div>
+                                <div class="stat-icon">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="filter-section" style="background: #f8fafc; padding: 25px; border-radius: 12px; margin-top: 20px;">
+                            <h3 style="margin-bottom: 20px; color: #1e293b;">Custom Report Parameters</h3>
+                            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                                <div class="filter-item">
+                                    <label>Report Type:</label>
+                                    <select>
+                                        <option>Monthly Distance</option>
+                                        <option>Annual Summary</option>
+                                        <option>Fuel Analysis</option>
+                                        <option>Vehicle Utilization</option>
+                                    </select>
+                                </div>
+                                <div class="filter-item">
+                                    <label>Select Month:</label>
+                                    <input type="month">
+                                </div>
+                                <div class="filter-item">
+                                    <label>Select Vehicle:</label>
+                                    <select>
+                                        <option>All Vehicles</option>
+                                        <option>CAB-1234</option>
+                                        <option>CAA-5678</option>
+                                        <option>CAC-9012</option>
+                                    </select>
+                                </div>
+                                <div class="filter-item" style="align-self: flex-end;">
+                                    <button class="btn btn-primary">
+                                        <i class="fas fa-file-pdf"></i>
+                                        Generate Report
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Session validation - redirect to login if not logged in
+        window.addEventListener('load', function() {
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            const userRole = sessionStorage.getItem('userRole');
+            
+            if (!isLoggedIn || isLoggedIn !== 'true') {
+                alert('Please log in to access the dashboard.');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            if (userRole !== 'driver') {
+                alert('Access denied. Driver privileges required.');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Display user name in header
+            const userName = sessionStorage.getItem('userName');
+            if (userName) {
+                const userNameElements = document.querySelectorAll('.user-name, h1');
+                userNameElements.forEach(el => {
+                    if (el.textContent && el.textContent.includes('Driver')) {
+                        el.textContent = userName;
+                    }
+                });
+            }
+            
+            // Set today's date as default
+            document.getElementById('availabilityDate').valueAsDate = new Date();
+        });
+
+        function logout() {
+            sessionStorage.clear();
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        // Tab switching functionality
+        function switchTab(tabId, button) {
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to clicked button
+            button.classList.add('active');
+            
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // Menu item navigation
+        function showTab(tabName) {
+            // Remove active class from all menu items
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add active to clicked menu item
+            event.target.closest('.menu-item').classList.add('active');
+            
+            // Handle different tab navigations
+            const tabMapping = {
+                'dashboard': 'overview',
+                'vehicles': 'vehicles-tab',
+                'drivers': 'drivers-tab',
+                'reservations': 'reservations-tab',
+                'maintenance': 'maintenance-tab',
+                'reports': 'reports-tab'
+            };
+            
+            if (tabMapping[tabName]) {
+                // Find and click the corresponding tab button
+                const tabButtons = document.querySelectorAll('.tab-button');
+                tabButtons.forEach(btn => {
+                    const tabContent = btn.getAttribute('onclick').match(/'([^']+)'/)[1];
+                    if (tabContent === tabMapping[tabName]) {
+                        btn.click();
+                    }
+                });
+            }
+        }
+
+        // Update vehicle availability
+        function updateAvailability() {
+            const selectedDate = document.getElementById('availabilityDate').value;
+            console.log('Checking availability for:', selectedDate);
+            
+            // Show loading animation
+            const grid = document.getElementById('vehicleGrid');
+            grid.style.opacity = '0.5';
+            
+            // Simulate API call
+            setTimeout(() => {
+                grid.style.opacity = '1';
+                showNotification('Vehicle availability updated for ' + selectedDate, 'success');
+            }, 500);
+        }
+
+        // Book vehicle function
+        function bookVehicle(regNo) {
+            showNotification('Opening booking form for ' + regNo + '...', 'info');
+            // Here you would open a modal or navigate to booking form
+        }
+
+        // View vehicle details
+        function viewDetails(regNo) {
+            showNotification('Loading details for ' + regNo + '...', 'info');
+            // Here you would open a modal with detailed information
+        }
+
+        // Add new vehicle
+        function addNewVehicle() {
+            showNotification('Opening add vehicle form...', 'info');
+        }
+
+        // Add new driver
+        function addNewDriver() {
+            showNotification('Opening add driver form...', 'info');
+        }
+
+        // New reservation
+        function newReservation() {
+            showNotification('Opening new reservation form...', 'info');
+        }
+
+        // Report maintenance
+        function reportMaintenance() {
+            showNotification('Opening maintenance report form...', 'info');
+        }
+
+        // Generate reports
+        function generateMonthlyReport() {
+            showNotification('Generating monthly distance report...', 'info');
+            setTimeout(() => {
+                showNotification('Report generated successfully!', 'success');
+            }, 2000);
+        }
+
+        function generateAnnualReport() {
+            showNotification('Generating annual report...', 'info');
+            setTimeout(() => {
+                showNotification('Annual report generated successfully!', 'success');
+            }, 2000);
+        }
+
+        function generateFuelReport() {
+            showNotification('Generating fuel cost analysis...', 'info');
+            setTimeout(() => {
+                showNotification('Fuel report generated successfully!', 'success');
+            }, 2000);
+        }
+
+        function generateUtilizationReport() {
+            showNotification('Generating utilization report...', 'info');
+            setTimeout(() => {
+                showNotification('Utilization report generated successfully!', 'success');
+            }, 2000);
+        }
+
+        // Filter vehicles
+        function filterVehicles(status) {
+            console.log('Filtering by status:', status);
+            showNotification('Filtering vehicles by ' + status, 'info');
+        }
+
+        // Logout function is already defined at the top of the script section
+
+        // Notification system
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 16px 24px;
+                background: ${type === 'success' ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)' : 
+                             type === 'error' ? 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)' : 
+                             'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)'};
+                color: white;
+                border-radius: 12px;
+                box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+                z-index: 10000;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                font-weight: 600;
+                font-size: 14px;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
+            notification.innerHTML = `<span style="font-size: 18px;">${icon}</span> ${message}`;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Add animation styles
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Simulate real-time updates
+        setInterval(() => {
+            // Update notification badge randomly
+            const badge = document.querySelector('.notification-badge');
+            if (badge) {
+                const count = Math.floor(Math.random() * 10);
+                badge.textContent = count;
+            }
+        }, 30000);
+
+        // Add smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Initialize tooltips on hover for action buttons
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('mouseenter', function() {
+                const icon = this.querySelector('i');
+                let tooltip = '';
+                if (icon.classList.contains('fa-eye')) tooltip = 'View Details';
+                else if (icon.classList.contains('fa-edit')) tooltip = 'Edit';
+                else if (icon.classList.contains('fa-trash')) tooltip = 'Delete';
+                else if (icon.classList.contains('fa-times')) tooltip = 'Cancel';
+                
+                this.setAttribute('title', tooltip);
+            });
+        });
+
+        // Add loading state to buttons
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (!this.classList.contains('loading')) {
+                    const originalHTML = this.innerHTML;
+                    this.classList.add('loading');
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+                    
+                    setTimeout(() => {
+                        this.classList.remove('loading');
+                        this.innerHTML = originalHTML;
+                    }, 1000);
+                }
+            });
+        });
+
+        // Add search functionality
+        const searchInput = document.querySelector('.search-box input');
+        if (searchInput) {
+            searchInput.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                console.log('Searching for:', searchTerm);
+                // Implement search logic here
+            });
+        }
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + K for search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                searchInput?.focus();
+            }
+            
+            // Ctrl/Cmd + N for new reservation
+            if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+                e.preventDefault();
+                newReservation();
+            }
+        });
+
+        // Add responsive sidebar toggle for mobile
+        const sidebar = document.querySelector('.sidebar');
+        const mainContent = document.querySelector('.main-content');
+        
+        // Create hamburger menu for mobile
+        const hamburger = document.createElement('div');
+        hamburger.innerHTML = '<i class="fas fa-bars"></i>';
+        hamburger.style.cssText = `
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 10001;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        `;
+
+        document.body.appendChild(hamburger);
+
+        hamburger.addEventListener('click', function() {
+            sidebar.style.transform = sidebar.style.transform === 'translateX(0px)' ? 'translateX(-100%)' : 'translateX(0px)';
+        });
+
+        // Show hamburger on mobile
+        window.addEventListener('resize', function() {
+            if (window.innerWidth <= 768) {
+                hamburger.style.display = 'flex';
+                sidebar.style.transform = 'translateX(-100%)';
+                sidebar.style.transition = 'transform 0.3s ease';
+            } else {
+                hamburger.style.display = 'none';
+                sidebar.style.transform = 'translateX(0)';
+            }
+        });
+
+        // Initial check
+        if (window.innerWidth <= 768) {
+            hamburger.style.display = 'flex';
+            sidebar.style.transform = 'translateX(-100%)';
+        }
+
+        // Welcome animation
+        window.addEventListener('load', function() {
+            showNotification('Welcome back! System is ready.', 'success');
+        });
+
+        // Log activity
+        console.log('%cVehicle Management System', 'color: #667eea; font-size: 24px; font-weight: bold;');
+        console.log('%cDashboard loaded successfully!', 'color: #10b981; font-size: 14px;');
+        console.log('%cVersion 1.0.0', 'color: #64748b; font-size: 12px;');
+    </script>
+</body>
+</html>: #8b5cf6; --gradient-end: #7c3aed; --icon-bg: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%); --icon-shadow: rgba(139, 92, 246, 0.2); cursor: pointer;" onclick="generateMonthlyReport()">
+                                <div class="stat-info">
+                                    <p>Monthly Distance Report</p>
+                                    <div class="stat-change">
+                                        <i class="fas fa-download"></i>
+                                        <span>Click to generate</span>
+                                    </div>
+                                </div>
+                                <div class="stat-icon">
+                                    <i class="fas fa-file-pdf"></i>
+                                </div>
+                            </div>
+
+                            <div class="stat-card" style="--gradient-start: #ec4899; --gradient-end: #db2777; --icon-bg: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%); --icon-shadow: rgba(236, 72, 153, 0.2); cursor: pointer;" onclick="generateAnnualReport()">
+                                <div class="stat-info">
+                                    <p>Annual Report</p>
+                                    <div class="stat-change">
+                                        <i class="fas fa-download"></i>
+                                        <span>Click to generate</span>
+                                    </div>
+                                </div>
+                                <div class="stat-icon">
+                                    <i class="fas fa-file-contract"></i>
+                                </div>
+                            </div>
+
+                            <div class="stat-card" style="--gradient-start: #06b6d4; --gradient-end: #0891b2; --icon-bg: linear-gradient(135deg, #cffafe 0%, #a5f3fc 100%); --icon-shadow: rgba(6, 182, 212, 0.2); cursor: pointer;" onclick="generateFuelReport()">
+                                <div class="stat-info">
+                                    <p>Fuel Cost Analysis</p>
+                                    <div class="stat-change">
+                                        <i class="fas fa-download"></i>
+                                        <span>Click to generate</span>
+                                    </div>
+                                </div>
+                                <div class="stat-icon">
+                                    <i class="fas fa-gas-pump"></i>
+                                </div>
+                            </div>
+
+                            <div class="stat-card" style="--gradient-start

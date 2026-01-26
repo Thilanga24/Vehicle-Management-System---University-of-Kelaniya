@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dean Dashboard - UoK VMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-bg: #0f172a;
+            --secondary-bg: #1e293b;
+            --card-bg: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-indigo: #6366f1;
+        }
+        
+        body {
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        .card-gradient {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .sidebar {
+            background: var(--secondary-bg);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            width: 280px;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 40;
+        }
+        
+        .main-content {
+            margin-left: 320px;
+            min-height: 100vh;
+        }
+        
+        .nav-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            color: #e2e8f0;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(55, 65, 81, 0.3);
+        }
+        
+        .nav-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+        
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+        }
+        
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .btn-primary {
+            background: var(--accent-blue);
+            border: none;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+        
+        .btn-approve {
+            background: var(--accent-green);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-approve:hover {
+            background: #059669;
+        }
+        
+        .btn-reject {
+            background: var(--accent-red);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-reject:hover {
+            background: #dc2626;
+        }
+        
+        .status-pending { color: var(--accent-yellow); }
+        .status-approved { color: var(--accent-green); }
+        .status-rejected { color: var(--accent-red); }
+        
+        @media (max-width: 1024px) {
+            .w-80 {
+                width: 100%;
+                position: fixed;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                z-index: 50;
+            }
+            
+            .w-80.open {
+                transform: translateX(0);
+            }
+            
+            .ml-80 {
+                margin-left: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Left Sidebar -->
+    <div class="w-80 fixed h-screen card-gradient border-r border-gray-600 overflow-y-auto">
+        <div class="p-6 border-b border-gray-600">
+            <h1 class="text-2xl font-bold text-white mb-2">Dean Dashboard</h1>
+            <p class="text-sm text-gray-300">Faculty Management Panel</p>
+        </div>
+        
+        <nav class="p-4 space-y-2 pb-24">
+            <div class="nav-item active p-4 cursor-pointer" onclick="showSection('dashboard')">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-tachometer-alt text-lg"></i>
+                    <div>
+                        <div class="font-medium">Dashboard</div>
+                        <div class="text-xs text-gray-300">Overview & metrics</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-item p-4 cursor-pointer" onclick="showSection('pending-approvals')">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-clock text-lg"></i>
+                    <div>
+                        <div class="font-medium">Pending Approvals</div>
+                        <div class="text-xs text-gray-300">Faculty requests</div>
+                    </div>
+                    <span class="ml-auto bg-yellow-600 text-xs px-2 py-1 rounded-full">4</span>
+                </div>
+            </div>
+            
+            <div class="nav-item p-4 cursor-pointer" onclick="showSection('faculty-overview')">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-university text-lg"></i>
+                    <div>
+                        <div class="font-medium">Faculty Overview</div>
+                        <div class="text-xs text-gray-300">Faculty statistics</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-item p-4 cursor-pointer" onclick="showSection('departments')">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-building text-lg"></i>
+                    <div>
+                        <div class="font-medium">Departments</div>
+                        <div class="text-xs text-gray-300">Department management</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-item p-4 cursor-pointer" onclick="showSection('reports')">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-chart-bar text-lg"></i>
+                    <div>
+                        <div class="font-medium">Reports</div>
+                        <div class="text-xs text-gray-300">Faculty reports</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-item p-4 cursor-pointer" onclick="showSection('analytics')">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-chart-line text-lg"></i>
+                    <div>
+                        <div class="font-medium">Analytics</div>
+                        <div class="text-xs text-gray-300">Performance metrics</div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </div>
+    
+    <!-- Fixed Logout Button at Bottom -->
+    <div class="fixed bottom-0 left-0 w-80 p-4 bg-slate-800 border-t border-gray-600">
+        <button onclick="logout()" class="w-full p-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition duration-200">
+            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+        </button>
+    </div>
+
+    <!-- Bottom Section (if needed elsewhere) -->
+    <div class="hidden absolute bottom-0 left-0 right-0 p-4 border-t border-gray-600">
+            <div class="flex items-center justify-between">
+                <button onclick="toggleUserMenu()" class="flex items-center text-sm text-gray-400 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    Settings
+                </button>
+                <a href="login.html" class="text-sm text-gray-400 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="ml-80 flex-1 flex flex-col" id="main-content">
+        <!-- Top Header -->
+        <header class="bg-gray-800 border-b border-gray-600 px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-white" id="pageTitle">Dashboard</h1>
+                    <p class="text-gray-400 text-sm" id="pageDescription">Faculty management overview</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Notifications -->
+                    <button class="p-2 text-gray-300 hover:text-white relative">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5-5V9l-3-3-3 3v3l-5 5h5z" />
+                        </svg>
+                        <span class="absolute -top-1 -right-1 h-4 w-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">4</span>
+                    </button>
+                    <!-- Mobile menu button -->
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 text-gray-300 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Sections -->
+        <div class="p-6">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="content-section active">
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg p-6 text-white mb-6 border border-blue-500/30 shadow-lg">
+                <h1 class="text-2xl font-bold mb-2">Welcome, Prof. Rajapaksa!</h1>
+                <p class="text-blue-100">Dean - Faculty of Science</p>
+                <div class="mt-4 flex items-center text-sm text-blue-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Last login: Today at 7:30 AM
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card p-6 rounded-lg shadow-lg">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-yellow-500/20 border border-yellow-500/30">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm text-gray-300">Pending Approvals</p>
+                            <p class="text-2xl font-bold text-white">4</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card p-6 rounded-lg shadow-lg">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-green-500/20 border border-green-500/30">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm text-gray-300">Faculty Approvals</p>
+                            <p class="text-2xl font-bold text-white">28</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card p-6 rounded-lg shadow-lg">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-blue-500/20 border border-blue-500/30">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-6m-2-5v5m2 0v-5a2 2 0 00-2-2h-2a2 2 0 00-2 2v5" />
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm text-gray-300">Departments</p>
+                            <p class="text-2xl font-bold text-white">6</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card p-6 rounded-lg shadow-lg">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-full bg-purple-500/20 border border-purple-500/30">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm text-gray-300">This Month</p>
+                            <p class="text-2xl font-bold text-white">32</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Pending Approvals -->
+                <div class="lg:col-span-2">
+                    <div class="card-gradient rounded-lg shadow-lg p-6 border border-gray-600">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-lg font-semibold text-white">Pending Faculty Approvals</h2>
+                            <div class="flex items-center space-x-2">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">4 Pending</span>
+                                <button onclick="filterByPriority()" class="text-sm text-blue-400 hover:text-blue-300">Filter by Priority</button>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4" id="pendingApprovals">
+                            <!-- Pending approval items will be populated by JavaScript -->
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-gray-600">
+                            <button onclick="showAllPending()" class="text-blue-400 hover:text-blue-300 text-sm font-medium">
+                                View all pending approvals →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Sidebar -->
+                <div class="space-y-6">
+                    <!-- Department Summary -->
+                    <div class="card-gradient rounded-lg shadow-lg p-6 border border-gray-600">
+                        <h3 class="text-lg font-semibold text-white mb-4">Department Summary</h3>
+                        <div class="space-y-3" id="departmentStats">
+                            <!-- Department stats will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Recent Faculty Decisions -->
+                    <div class="card-gradient rounded-lg shadow-lg p-6 border border-gray-600">
+                        <h3 class="text-lg font-semibold text-white mb-4">Recent Decisions</h3>
+                        <div class="space-y-3" id="recentDecisions">
+                            <!-- Recent decisions will be populated by JavaScript -->
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-gray-600">
+                            <button onclick="showDecisionHistory()" class="text-blue-400 hover:text-blue-300 text-sm font-medium">
+                                View decision history →
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card-gradient rounded-lg shadow-lg p-6 border border-gray-600">
+                        <h3 class="text-lg font-semibold text-white mb-4">Quick Actions</h3>
+                        <div class="space-y-3">
+                            <button onclick="showPendingApprovals()" class="w-full text-left p-3 rounded-lg border border-gray-600 hover:border-blue-500 hover:bg-blue-500/10 transition duration-200">
+                                <div class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-400 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                    </svg>
+                                    <span class="text-sm font-medium text-white">Review Pending</span>
+                                </div>
+                            </button>
+                            
+                            <button onclick="generateFacultyReport()" class="w-full text-left p-3 rounded-lg border border-gray-600 hover:border-blue-500 hover:bg-blue-500/10 transition duration-200">
+                                <div class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-400 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    <span class="text-sm font-medium text-white">Faculty Report</span>
+                                </div>
+                            </button>
+                            
+                            <button onclick="viewFacultyCalendar()" class="w-full text-left p-3 rounded-lg border border-gray-600 hover:border-blue-500 hover:bg-blue-500/10 transition duration-200">
+                                <div class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-400 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                    <span class="text-sm font-medium text-white">Faculty Calendar</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <!-- Pending Approvals Section -->
+            <div id="pending-approvals" class="content-section">
+                <div class="max-w-7xl">
+                    <div class="bg-gradient-to-r from-yellow-600 to-orange-600 rounded-lg p-6 text-white mb-6 border border-yellow-500/30 shadow-lg">
+                        <h2 class="text-2xl font-bold mb-2">Pending Faculty Approvals</h2>
+                        <p class="text-yellow-100">Review and approve vehicle requests from faculty departments</p>
+                        <div class="mt-4 flex items-center text-sm text-yellow-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            4 requests require your immediate attention
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-6">
+                        <div class="card-gradient rounded-xl p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-lg font-semibold text-white">Faculty Approval Queue</h3>
+                                <div class="flex items-center space-x-2">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">4 Pending</span>
+                                    <button onclick="filterByPriority()" class="text-sm text-blue-400 hover:text-blue-300">Filter by Priority</button>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-4" id="pendingApprovalsList">
+                                <!-- Pending approval items will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Faculty Overview Section -->
+            <div id="faculty-overview" class="content-section">
+                <div class="max-w-7xl">
+                    <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg p-6 text-white mb-6 border border-blue-500/30 shadow-lg">
+                        <h2 class="text-2xl font-bold mb-2">Faculty Overview</h2>
+                        <p class="text-blue-100">Comprehensive view of faculty transportation activities</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card-gradient rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Department Statistics</h3>
+                            <div class="space-y-3" id="facultyDepartmentStats">
+                                <!-- Department stats will be populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <div class="card-gradient rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Recent Faculty Activity</h3>
+                            <div class="space-y-3" id="facultyRecentActivity">
+                                <!-- Recent activity will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Departments Section -->
+            <div id="departments" class="content-section">
+                <div class="max-w-7xl">
+                    <div class="bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg p-6 text-white mb-6 border border-purple-500/30 shadow-lg">
+                        <h2 class="text-2xl font-bold mb-2">Department Management</h2>
+                        <p class="text-purple-100">Manage and monitor departmental transportation needs</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="departmentsList">
+                        <!-- Departments will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Section -->
+            <div id="reports" class="content-section">
+                <div class="max-w-7xl">
+                    <div class="bg-gradient-to-r from-green-600 to-teal-600 rounded-lg p-6 text-white mb-6 border border-green-500/30 shadow-lg">
+                        <h2 class="text-2xl font-bold mb-2">Faculty Reports</h2>
+                        <p class="text-green-100">Generate and view comprehensive faculty transportation reports</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card-gradient rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Available Reports</h3>
+                            <div class="space-y-3">
+                                <button onclick="generateMonthlyReport()" class="w-full text-left p-3 rounded-lg bg-gray-800 border border-gray-600 hover:border-blue-500 hover:bg-gray-700 transition duration-200">
+                                    <div class="flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-400 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                        <span class="text-sm font-medium text-white">Monthly Faculty Report</span>
+                                    </div>
+                                </button>
+                                <button onclick="generateDepartmentComparison()" class="w-full text-left p-3 rounded-lg bg-gray-800 border border-gray-600 hover:border-blue-500 hover:bg-gray-700 transition duration-200">
+                                    <div class="flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-400 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                                        </svg>
+                                        <span class="text-sm font-medium text-white">Department Comparison</span>
+                                    </div>
+                                </button>
+                                <button onclick="generateUtilizationReport()" class="w-full text-left p-3 rounded-lg bg-gray-800 border border-gray-600 hover:border-blue-500 hover:bg-gray-700 transition duration-200">
+                                    <div class="flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-400 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                                        </svg>
+                                        <span class="text-sm font-medium text-white">Vehicle Utilization</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card-gradient rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Report Preview</h3>
+                            <div class="text-gray-300 text-sm">
+                                <p>Select a report type to generate and preview faculty transportation data.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div id="analytics" class="content-section">
+                <div class="max-w-7xl">
+                    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg p-6 text-white mb-6 border border-indigo-500/30 shadow-lg">
+                        <h2 class="text-2xl font-bold mb-2">Faculty Analytics</h2>
+                        <p class="text-indigo-100">Advanced analytics and insights for faculty transportation</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card-gradient rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Usage Trends</h3>
+                            <div class="text-gray-300 text-sm">
+                                <p>Faculty transportation usage analytics and trends will be displayed here.</p>
+                            </div>
+                        </div>
+
+                        <div class="card-gradient rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Performance Metrics</h3>
+                            <div class="text-gray-300 text-sm">
+                                <p>Key performance indicators for faculty transportation efficiency.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approval Modal -->
+    <div id="approvalModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border border-gray-600 w-96 shadow-2xl rounded-lg card-gradient">
+            <div class="mt-3">
+                <h3 class="text-lg font-medium text-white mb-4" id="modalTitle">Review Faculty Reservation</h3>
+                <div id="modalContent" class="mb-6">
+                    <!-- Modal content will be populated by JavaScript -->
+                </div>
+                <div class="flex space-x-3">
+                    <button onclick="approveRequest()" class="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition duration-200">
+                        Approve
+                    </button>
+                    <button onclick="rejectRequest()" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition duration-200">
+                        Reject
+                    </button>
+                    <button onclick="closeModal()" class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg hover:bg-gray-700 transition duration-200">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Session validation
+        window.addEventListener('load', function() {
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            const userRole = sessionStorage.getItem('userRole');
+            
+            if (!isLoggedIn || isLoggedIn !== 'true') {
+                alert('Please log in to access the dashboard.');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            if (userRole !== 'dean') {
+                alert('Access denied. Dean privileges required.');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            const userName = sessionStorage.getItem('userName');
+            if (userName) {
+                const userNameElements = document.querySelectorAll('.text-sm.text-gray-400');
+                userNameElements.forEach(el => {
+                    if (el.textContent.includes('Dean')) {
+                        el.textContent = userName;
+                    }
+                });
+            }
+        });
+
+        function logout() {
+            sessionStorage.clear();
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        // Sample data - would come from API in real application
+        const pendingRequests = [
+            {
+                id: 1,
+                lecturer: 'Dr. Silva',
+                department: 'Computer Science',
+                destination: 'University of Jaffna',
+                date: '2025-10-15',
+                time: '08:00',
+                passengers: 5,
+                distance: 180,
+                purpose: 'Field visit for B.Sc. Computer Science students',
+                submittedAt: '2 hours ago',
+                hodApproval: 'approved',
+                hodComments: 'Important educational visit'
+            },
+            {
+                id: 2,
+                lecturer: 'Prof. Fernando',
+                department: 'Physics',
+                destination: 'CERN Research Center',
+                date: '2025-10-20',
+                time: '06:00',
+                passengers: 8,
+                distance: 250,
+                purpose: 'International physics conference and collaboration meeting',
+                submittedAt: '5 hours ago',
+                hodApproval: 'approved',
+                hodComments: 'Critical for department research'
+            },
+            {
+                id: 3,
+                lecturer: 'Dr. Perera',
+                department: 'Mathematics',
+                destination: 'Kandy Conference Center',
+                date: '2025-10-18',
+                time: '07:30',
+                passengers: 3,
+                distance: 120,
+                purpose: 'International Mathematics Conference',
+                submittedAt: '1 day ago',
+                hodApproval: 'approved',
+                hodComments: 'Approved with conditions'
+            },
+            {
+                id: 4,
+                lecturer: 'Dr. Kumara',
+                department: 'Chemistry',
+                destination: 'Industrial Visit - Colombo',
+                date: '2025-10-22',
+                time: '08:30',
+                passengers: 12,
+                distance: 95,
+                purpose: 'Industrial chemistry lab visit for undergraduate students',
+                submittedAt: '1 day ago',
+                hodApproval: 'approved',
+                hodComments: 'Excellent learning opportunity'
+            }
+        ];
+
+        const departmentStats = [
+            { department: 'Industrial Management', pending: 1, thisMonth: 8 },
+            { department: 'Physics', pending: 1, thisMonth: 5 },
+            { department: 'Mathematics', pending: 1, thisMonth: 6 },
+            { department: 'Chemistry', pending: 1, thisMonth: 7 },
+            { department: 'Zoology', pending: 0, thisMonth: 4 },
+            { department: 'Statistics', pending: 0, thisMonth: 2 }
+        ];
+
+        const recentDecisions = [
+            {
+                id: 5,
+                lecturer: 'Dr. Jayawardena',
+                department: 'Physics',
+                destination: 'Galle Tech Conference',
+                decision: 'approved',
+                date: '2025-10-12',
+                decidedAt: '1 day ago'
+            },
+            {
+                id: 6,
+                lecturer: 'Dr. Ranasinghe',
+                department: 'Chemistry',
+                destination: 'Research Collaboration',
+                decision: 'approved',
+                date: '2025-10-10',
+                decidedAt: '2 days ago'
+            },
+            {
+                id: 7,
+                lecturer: 'Dr. Bandara',
+                department: 'Mathematics',
+                destination: 'Workshop - Negombo',
+                decision: 'rejected',
+                date: '2025-10-08',
+                decidedAt: '3 days ago',
+                reason: 'Insufficient academic justification'
+            }
+        ];
+
+        let currentRequest = null;
+
+        // Section Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                nav.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Add active class to clicked nav item
+            event.target.closest('.nav-item').classList.add('active');
+            
+            // Update page title and description
+            updatePageHeader(sectionId);
+            
+            // Load section-specific data
+            loadSectionData(sectionId);
+        }
+
+        function updatePageHeader(sectionId) {
+            const titles = {
+                'dashboard': { title: 'Dashboard', desc: 'Faculty management overview' },
+                'pending-approvals': { title: 'Pending Approvals', desc: 'Review and approve vehicle requests' },
+                'faculty-overview': { title: 'Faculty Overview', desc: 'Comprehensive faculty transportation view' },
+                'departments': { title: 'Department Management', desc: 'Manage departmental transportation needs' },
+                'reports': { title: 'Faculty Reports', desc: 'Generate comprehensive reports' },
+                'analytics': { title: 'Faculty Analytics', desc: 'Advanced analytics and insights' }
+            };
+            
+            const pageInfo = titles[sectionId] || { title: 'Dashboard', desc: 'Faculty management overview' };
+            document.getElementById('pageTitle').textContent = pageInfo.title;
+            document.getElementById('pageDescription').textContent = pageInfo.desc;
+        }
+
+        function loadSectionData(sectionId) {
+            switch(sectionId) {
+                case 'dashboard':
+                    renderPendingApprovals();
+                    renderDepartmentStats();
+                    renderRecentDecisions();
+                    break;
+                case 'pending-approvals':
+                    renderPendingApprovalsList();
+                    break;
+                case 'faculty-overview':
+                    renderFacultyOverview();
+                    break;
+                case 'departments':
+                    renderDepartmentsList();
+                    break;
+                case 'reports':
+                    // Reports section is static
+                    break;
+                case 'analytics':
+                    // Analytics section is static
+                    break;
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function renderPendingApprovals() {
+            const approvalsList = document.getElementById('pendingApprovals');
+            if (!approvalsList) return;
+            
+            approvalsList.innerHTML = pendingRequests.map(request => {
+                const priorityClass = request.distance > 150 ? 'priority-high' : '';
+                const priorityLabel = request.distance > 150 ? 'High Priority (Long Distance)' : 'Standard Request';
+                
+                return `
+                    <div class="approval-card ${priorityClass} border border-gray-600 rounded-lg p-4 card-gradient">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-white">${request.lecturer}</h4>
+                                    <span class="text-xs font-medium px-2 py-1 rounded-full ${request.distance > 150 ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30'}">${priorityLabel}</span>
+                                </div>
+                                <p class="text-sm text-gray-300 mb-1"><strong>Department:</strong> ${request.department}</p>
+                                <p class="text-sm text-gray-300 mb-1"><strong>Destination:</strong> ${request.destination}</p>
+                                <p class="text-sm text-gray-300 mb-1"><strong>Date & Time:</strong> ${request.date} at ${request.time}</p>
+                                <p class="text-sm text-gray-300 mb-1"><strong>Passengers:</strong> ${request.passengers} • <strong>Distance:</strong> ${request.distance}km</p>
+                                <p class="text-sm text-gray-300 mb-2"><strong>Purpose:</strong> ${request.purpose}</p>
+                                <div class="bg-green-500/20 border border-green-500/30 rounded p-2 mb-2">
+                                    <p class="text-xs text-green-400"><strong>HOD Status:</strong> ✓ Approved</p>
+                                    <p class="text-xs text-green-300">${request.hodComments}</p>
+                                </div>
+                                <p class="text-xs text-gray-400">Submitted ${request.submittedAt}</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex space-x-2 flex-wrap gap-2">
+                            <button onclick="reviewRequest(${request.id})" class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition duration-200">
+                                Review
+                            </button>
+                            <button onclick="quickApprove(${request.id})" class="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700 transition duration-200">
+                                Quick Approve
+                            </button>
+                            <button onclick="quickReject(${request.id})" class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700 transition duration-200">
+                                Reject
+                            </button>
+                            ${request.distance > 100 ? `<span class="text-xs text-orange-400 px-2 py-1 bg-orange-500/20 border border-orange-500/30 rounded">Will forward to Registrar</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderDepartmentStats() {
+            const statsList = document.getElementById('departmentStats');
+            statsList.innerHTML = departmentStats.map(dept => {
+                return `
+                    <div class="flex justify-between items-center py-2 border-b border-gray-700 last:border-b-0">
+                        <div>
+                            <p class="text-sm font-medium text-white">${dept.department}</p>
+                            <p class="text-xs text-gray-400">This month: ${dept.thisMonth} requests</p>
+                        </div>
+                        <div class="text-right">
+                            ${dept.pending > 0 ? 
+                                `<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">${dept.pending} pending</span>` :
+                                `<span class="text-xs text-gray-500">No pending</span>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPendingApprovalsList() {
+            const approvalsList = document.getElementById('pendingApprovalsList');
+            if (!approvalsList) return;
+            
+            approvalsList.innerHTML = pendingRequests.map(request => {
+                const priorityClass = request.distance > 150 ? 'priority-high' : '';
+                const priorityLabel = request.distance > 150 ? 'High Priority (Long Distance)' : 'Standard Request';
+                
+                return `
+                    <div class="approval-card ${priorityClass} border border-gray-600 rounded-lg p-4 card-gradient">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-white">${request.lecturer}</h4>
+                                    <span class="text-xs font-medium px-2 py-1 rounded-full ${request.distance > 150 ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30'}">${priorityLabel}</span>
+                                </div>
+                                <p class="text-sm text-gray-300 mb-1"><strong>Department:</strong> ${request.department}</p>
+                                <p class="text-sm text-gray-300 mb-1"><strong>Destination:</strong> ${request.destination}</p>
+                                <p class="text-sm text-gray-300 mb-1"><strong>Date & Time:</strong> ${request.date} at ${request.time}</p>
+                                <p class="text-sm text-gray-300 mb-1"><strong>Passengers:</strong> ${request.passengers} • <strong>Distance:</strong> ${request.distance}km</p>
+                                <p class="text-sm text-gray-300 mb-2"><strong>Purpose:</strong> ${request.purpose}</p>
+                                <div class="bg-green-500/20 border border-green-500/30 rounded p-2 mb-2">
+                                    <p class="text-xs text-green-400"><strong>HOD Status:</strong> ✓ Approved</p>
+                                    <p class="text-xs text-green-300">${request.hodComments}</p>
+                                </div>
+                                <p class="text-xs text-gray-400">Submitted ${request.submittedAt}</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex space-x-2 flex-wrap gap-2">
+                            <button onclick="reviewRequest(${request.id})" class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition duration-200">
+                                Review
+                            </button>
+                            <button onclick="quickApprove(${request.id})" class="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700 transition duration-200">
+                                Quick Approve
+                            </button>
+                            <button onclick="quickReject(${request.id})" class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700 transition duration-200">
+                                Reject
+                            </button>
+                            ${request.distance > 100 ? `<span class="text-xs text-orange-400 px-2 py-1 bg-orange-500/20 border border-orange-500/30 rounded">Will forward to Registrar</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderFacultyOverview() {
+            const deptStats = document.getElementById('facultyDepartmentStats');
+            const recentActivity = document.getElementById('facultyRecentActivity');
+            
+            if (deptStats) {
+                deptStats.innerHTML = departmentStats.map(dept => {
+                    return `
+                        <div class="flex justify-between items-center py-2 border-b border-gray-700 last:border-b-0">
+                            <div>
+                                <p class="text-sm font-medium text-white">${dept.department}</p>
+                                <p class="text-xs text-gray-400">This month: ${dept.thisMonth} requests</p>
+                            </div>
+                            <div class="text-right">
+                                ${dept.pending > 0 ? 
+                                    `<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">${dept.pending} pending</span>` :
+                                    `<span class="text-xs text-gray-500">No pending</span>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            if (recentActivity) {
+                recentActivity.innerHTML = recentDecisions.slice(0, 5).map(decision => {
+                    const statusClass = decision.decision === 'approved' ? 'status-approved' : 'status-rejected';
+                    const statusIcon = decision.decision === 'approved' ? '✓' : '✗';
+                    
+                    return `
+                        <div class="flex items-center justify-between py-2 border-b border-gray-700 last:border-b-0">
+                            <div>
+                                <p class="text-sm font-medium text-white">${decision.lecturer}</p>
+                                <p class="text-xs text-gray-400">${decision.department} • ${decision.destination}</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs font-medium ${statusClass}">${statusIcon} ${decision.decision.charAt(0).toUpperCase() + decision.decision.slice(1)}</span>
+                                <p class="text-xs text-gray-500">${decision.decidedAt}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderDepartmentsList() {
+            const deptList = document.getElementById('departmentsList');
+            if (!deptList) return;
+            
+            deptList.innerHTML = departmentStats.map(dept => {
+                return `
+                    <div class="card-gradient rounded-xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-white">${dept.department}</h3>
+                            ${dept.pending > 0 ? 
+                                `<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">${dept.pending} pending</span>` :
+                                `<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-500/20 text-green-400 border border-green-500/30">Up to date</span>`
+                            }
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-300">This Month:</span>
+                                <span class="text-white font-medium">${dept.thisMonth} requests</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-300">Pending:</span>
+                                <span class="text-white font-medium">${dept.pending} requests</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-gray-600">
+                            <button onclick="viewDepartmentDetails('${dept.department}')" class="text-blue-400 hover:text-blue-300 text-sm font-medium">
+                                View Details →
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderRecentDecisions() {
+            const decisionsList = document.getElementById('recentDecisions');
+            if (!decisionsList) return;
+            
+            decisionsList.innerHTML = recentDecisions.slice(0, 4).map(decision => {
+                const statusClass = decision.decision === 'approved' ? 'status-approved' : 'status-rejected';
+                const statusIcon = decision.decision === 'approved' ? '✓' : '✗';
+                
+                return `
+                    <div class="flex items-center justify-between py-2 border-b border-gray-700 last:border-b-0">
+                        <div>
+                            <p class="text-sm font-medium text-white">${decision.lecturer}</p>
+                            <p class="text-xs text-gray-400">${decision.department}</p>
+                            <p class="text-xs text-gray-400">${decision.destination}</p>
+                            ${decision.reason ? `<p class="text-xs text-red-400 mt-1">${decision.reason}</p>` : ''}
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs font-medium ${statusClass}">${statusIcon} ${decision.decision.charAt(0).toUpperCase() + decision.decision.slice(1)}</span>
+                            <p class="text-xs text-gray-500">${decision.decidedAt}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleUserMenu() {
+            const menu = document.getElementById('userMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        function reviewRequest(requestId) {
+            currentRequest = pendingRequests.find(req => req.id === requestId);
+            if (!currentRequest) return;
+            
+            const modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = `
+                <div class="space-y-3 text-gray-300">
+                    <div><strong class="text-white">Lecturer:</strong> ${currentRequest.lecturer}</div>
+                    <div><strong class="text-white">Department:</strong> ${currentRequest.department}</div>
+                    <div><strong class="text-white">Destination:</strong> ${currentRequest.destination}</div>
+                    <div><strong class="text-white">Date & Time:</strong> ${currentRequest.date} at ${currentRequest.time}</div>
+                    <div><strong class="text-white">Passengers:</strong> ${currentRequest.passengers}</div>
+                    <div><strong class="text-white">Distance:</strong> ${currentRequest.distance}km ${currentRequest.distance > 100 ? '<span class="text-orange-400">(Will forward to Registrar if approved)</span>' : ''}</div>
+                    <div><strong class="text-white">Purpose:</strong> ${currentRequest.purpose}</div>
+                    <div class="bg-green-500/20 border border-green-500/30 rounded p-2">
+                        <div class="text-green-400"><strong>HOD Approval:</strong> ✓ Approved</div>
+                        <div class="text-sm text-green-300">${currentRequest.hodComments}</div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <label for="comments" class="block text-sm font-medium text-white mb-2">Dean Comments (Optional)</label>
+                    <textarea id="approvalComments" rows="3" class="w-full border border-gray-600 rounded-md shadow-sm p-2 bg-gray-700 text-white focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="Add any comments or conditions..."></textarea>
+                </div>
+            `;
+            
+            document.getElementById('approvalModal').classList.remove('hidden');
+        }
+
+        function quickApprove(requestId) {
+            if (confirm('Are you sure you want to approve this request?')) {
+                processApproval(requestId, 'approved');
+            }
+        }
+
+        function quickReject(requestId) {
+            const reason = prompt('Please provide a reason for rejection:');
+            if (reason) {
+                processApproval(requestId, 'rejected', reason);
+            }
+        }
+
+        function approveRequest() {
+            if (currentRequest) {
+                const comments = document.getElementById('approvalComments').value;
+                processApproval(currentRequest.id, 'approved', comments);
+                closeModal();
+            }
+        }
+
+        function rejectRequest() {
+            if (currentRequest) {
+                const comments = document.getElementById('approvalComments').value;
+                if (!comments.trim()) {
+                    alert('Please provide a reason for rejection.');
+                    return;
+                }
+                processApproval(currentRequest.id, 'rejected', comments);
+                closeModal();
+            }
+        }
+
+        function processApproval(requestId, decision, comments = '') {
+            const requestIndex = pendingRequests.findIndex(req => req.id === requestId);
+            if (requestIndex !== -1) {
+                const request = pendingRequests[requestIndex];
+                pendingRequests.splice(requestIndex, 1);
+                
+                // Add to recent decisions
+                recentDecisions.unshift({
+                    id: request.id,
+                    lecturer: request.lecturer,
+                    department: request.department,
+                    destination: request.destination,
+                    decision: decision,
+                    date: request.date,
+                    decidedAt: 'Just now',
+                    reason: decision === 'rejected' ? comments : undefined
+                });
+                
+                // Re-render
+                renderPendingApprovals();
+                renderRecentDecisions();
+                
+                let message = `Request ${decision} successfully!`;
+                if (decision === 'approved' && request.distance > 100) {
+                    message += ' Request forwarded to Registrar for final approval (distance > 100km).';
+                }
+                alert(message);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('approvalModal').classList.add('hidden');
+            currentRequest = null;
+        }
+
+        function filterByPriority() {
+            alert('Filtering by priority...');
+        }
+
+        function showAllPending() {
+            showSection('pending-approvals');
+        }
+
+        function showPendingApprovals() {
+            showSection('pending-approvals');
+        }
+
+        function showFacultyOverview() {
+            showSection('faculty-overview');
+        }
+
+        function showDecisionHistory() {
+            createModal('Decision History', 'Complete decision history will be displayed here with filtering and search capabilities.');
+        }
+
+        function generateFacultyReport() {
+            showSection('reports');
+        }
+
+        function viewFacultyCalendar() {
+            createModal('Faculty Calendar', 'Interactive faculty transportation calendar will be displayed here.');
+        }
+
+        function quickReviewPending() {
+            showSection('pending-approvals');
+        }
+
+        function viewDepartmentDetails(department) {
+            createModal(`${department} Department Details`, `Detailed information and statistics for ${department} department will be displayed here.`);
+        }
+
+        function generateMonthlyReport() {
+            createModal('Monthly Faculty Report', 'Monthly transportation report for the faculty will be generated and displayed here.');
+        }
+
+        function generateDepartmentComparison() {
+            createModal('Department Comparison Report', 'Comparative analysis of department transportation usage will be displayed here.');
+        }
+
+        function generateUtilizationReport() {
+            createModal('Vehicle Utilization Report', 'Detailed vehicle utilization statistics and analysis will be displayed here.');
+        }
+
+        function createModal(title, content) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-gray-900 bg-opacity-75 overflow-y-auto h-full w-full z-50';
+            modal.innerHTML = `
+                <div class="relative top-20 mx-auto p-5 border border-gray-600 w-96 shadow-2xl rounded-lg card-gradient">
+                    <div class="mt-3">
+                        <h3 class="text-lg font-medium text-white mb-4">${title}</h3>
+                        <div class="mb-6 text-gray-300">
+                            ${content}
+                        </div>
+                        <div class="flex justify-end">
+                            <button onclick="this.closest('.fixed').remove()" class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-200">
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            modal.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            renderPendingApprovals();
+            renderDepartmentStats();
+            renderRecentDecisions();
+        });
+
+        // Close user menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const userMenu = document.getElementById('userMenu');
+            const userButton = event.target.closest('[onclick="toggleUserMenu()"]');
+            
+            if (!userButton && !userMenu.contains(event.target)) {
+                userMenu.classList.add('hidden');
+            }
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('approvalModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

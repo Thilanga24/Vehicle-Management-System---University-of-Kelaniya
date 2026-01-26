@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - UoK Vehicle Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-bg: #0f172a;
+            --secondary-bg: #1e293b;
+            --card-bg: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent-blue: #3b82f6;
+            --accent-indigo: #6366f1;
+        }
+        
+        body {
+            background: var(--primary-bg);
+            background-image: 
+                radial-gradient(at 40% 20%, rgb(120, 119, 198) 0px, transparent 50%),
+                radial-gradient(at 80% 0%, rgb(255, 119, 198) 0px, transparent 50%),
+                radial-gradient(at 0% 50%, rgb(255, 0, 128) 0px, transparent 50%);
+            color: var(--text-primary);
+        }
+        
+        .login-card {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .btn-primary {
+            background: var(--accent-blue);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        .input-field {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+        
+        .input-field:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .input-field::placeholder {
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    
+    <div class="w-full max-w-md">
+        <!-- Logo and Title -->
+        <div class="text-center mb-8">
+            <div class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+            </div>
+            <h1 class="text-3xl font-bold text-white mb-2">UoK VMS</h1>
+            <p class="text-gray-300">University of Kelaniya</p>
+            <p class="text-gray-400 text-sm">Vehicle Management System</p>
+        </div>
+
+        <!-- Login Form -->
+        <div class="login-card rounded-2xl card-shadow p-8">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-white">Welcome Back</h2>
+                <p class="text-gray-300 mt-2">Sign in to your account</p>
+            </div>
+
+            <form id="loginForm" class="space-y-6">
+                <!-- Email Input -->
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-300 mb-2">
+                        Email Address
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+                            </svg>
+                        </div>
+                        <input type="email" id="email" name="email" required
+                            class="input-field block w-full pl-10 pr-3 py-3 rounded-lg focus:outline-none focus:ring-2 transition duration-200"
+                            placeholder="Enter your email">
+                    </div>
+                </div>
+
+                <!-- Password Input -->
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-300 mb-2">
+                        Password
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            </svg>
+                        </div>
+                        <input type="password" id="password" name="password" required
+                            class="input-field block w-full pl-10 pr-10 py-3 rounded-lg focus:outline-none focus:ring-2 transition duration-200"
+                            placeholder="Enter your password">
+                        <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                            <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 hover:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Role Selection -->
+                <div>
+                    <label for="role" class="block text-sm font-medium text-gray-300 mb-2">
+                        Login as
+                    </label>
+                    <select id="role" name="role" required
+                        class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none focus:ring-2 transition duration-200">
+                        <option value="">Select your role</option>
+                        <option value="staff">Staff</option>
+                        <option value="hod">Head of Department</option>
+                        <option value="dean">Dean</option>
+                        <option value="sar">Senior Assistant Registrar</option>
+                        <option value="registrar">Registrar</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+
+                <!-- Remember Me & Forgot Password -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input id="remember-me" name="remember-me" type="checkbox" 
+                            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-600 rounded bg-gray-700">
+                        <label for="remember-me" class="ml-2 block text-sm text-gray-300">
+                            Remember me
+                        </label>
+                    </div>
+                    <div class="text-sm">
+                        <a id="forgotPasswordLink" href="#" class="font-medium text-blue-400 hover:text-blue-300 transition duration-200">
+                            Forgot password?
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" 
+                    class="btn-primary w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-200">
+                    <svg id="loginSpinner" class="hidden animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span id="loginText">Sign In</span>
+                </button>
+            </form>
+
+            <!-- Demo Accounts Info Box -->
+            <div class="mt-6 bg-blue-900/30 border border-blue-700/50 rounded-lg p-4">
+                <div class="flex items-start">
+                    <svg class="h-5 w-5 text-blue-400 mt-0.5 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                    </svg>
+                    <div>
+                        <h4 class="text-sm font-medium text-blue-300 mb-2">Demo Accounts Available</h4>
+                        <div class="text-xs text-gray-300 space-y-1">
+                            <p><strong>Admin:</strong> admin@uok.lk / Admin@123</p>
+                            <p><strong>Staff:</strong> staff@uok.lk / Staff@123</p>
+                            <p><strong>HOD:</strong> hod@uok.lk / Hod@123</p>
+                            <p><strong>Dean:</strong> dean@uok.lk / Dean@123</p>
+                            <p><strong>SAR:</strong> sar@uok.lk / Sar@123</p>
+                            <p><strong>Registrar:</strong> registrar@uok.lk / Registrar@123</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="mt-6">
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-600"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-2 bg-slate-700 text-gray-300">New to UoK VMS?</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sign Up Link -->
+            <div class="mt-6 text-center">
+                <a href="signup.html" class="font-medium text-blue-400 hover:text-blue-300 transition duration-200">
+                    Create an account
+                </a>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-8">
+            <p class="text-indigo-100 text-sm">
+                © 2025 University of Kelaniya. All rights reserved.
+            </p>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotModal" class="fixed inset-0 hidden items-center justify-center p-4" aria-hidden="true">
+        <div class="absolute inset-0 bg-black/60"></div>
+        <div class="relative w-full max-w-md login-card rounded-2xl card-shadow p-6 border border-white/10">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h3 class="text-xl font-bold text-white">Reset password</h3>
+                    <p class="text-gray-300 text-sm mt-1" id="fpSubtitle">Enter your email to receive a verification code.</p>
+                </div>
+                <button type="button" id="fpClose" class="text-gray-300 hover:text-white" aria-label="Close">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div id="fpAlert" class="hidden mt-4 rounded-lg border px-4 py-3 text-sm"></div>
+
+            <!-- Step 1: Request Code -->
+            <div id="fpStepRequest" class="mt-5 space-y-4">
+                <div>
+                    <label for="fpEmail" class="block text-sm font-medium text-gray-300 mb-2">Email Address</label>
+                    <input type="email" id="fpEmail" class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none focus:ring-2 transition duration-200" placeholder="Enter your email" />
+                    <p class="text-xs text-gray-400 mt-2">If the email exists, we’ll send a reset code.</p>
+                </div>
+                <button type="button" id="fpSendCode" class="btn-primary w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-200">
+                    <svg id="fpSendSpinner" class="hidden animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span id="fpSendText">Send code</span>
+                </button>
+                <div class="text-xs text-gray-400">
+                    Demo tip: If no backend is running, a code will be shown as a demo.
+                </div>
+            </div>
+
+            <!-- Step 2: Verify + Reset -->
+            <div id="fpStepReset" class="hidden mt-5 space-y-4">
+                <div>
+                    <label for="fpCode" class="block text-sm font-medium text-gray-300 mb-2">Verification Code</label>
+                    <input type="text" id="fpCode" inputmode="numeric" maxlength="6" class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none focus:ring-2 transition duration-200" placeholder="Enter 6-digit code" />
+                </div>
+                <div>
+                    <label for="fpNewPassword" class="block text-sm font-medium text-gray-300 mb-2">New Password</label>
+                    <input type="password" id="fpNewPassword" class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none focus:ring-2 transition duration-200" placeholder="Create a new password" />
+                    <p class="text-xs text-gray-400 mt-2">Use at least 8 characters.</p>
+                </div>
+                <div>
+                    <label for="fpConfirmPassword" class="block text-sm font-medium text-gray-300 mb-2">Confirm Password</label>
+                    <input type="password" id="fpConfirmPassword" class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none focus:ring-2 transition duration-200" placeholder="Re-enter new password" />
+                </div>
+                <button type="button" id="fpResetBtn" class="btn-primary w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-200">
+                    <svg id="fpResetSpinner" class="hidden animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span id="fpResetText">Reset password</span>
+                </button>
+
+                <div class="flex items-center justify-between text-sm">
+                    <button type="button" id="fpBack" class="text-blue-400 hover:text-blue-300 transition duration-200">Back</button>
+                    <button type="button" id="fpResend" class="text-blue-400 hover:text-blue-300 transition duration-200">Resend code</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle password visibility
+        function togglePassword() {
+            const password = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
+            
+            if (password.type === 'password') {
+                password.type = 'text';
+                eyeIcon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
+                `;
+            } else {
+                password.type = 'password';
+                eyeIcon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                `;
+            }
+        }
+
+        // Demo accounts for testing
+        const demoAccounts = {
+            'admin@uok.lk': { password: 'Admin@123', role: 'admin', name: 'System Administrator' },
+            'staff@uok.lk': { password: 'Staff@123', role: 'staff', name: 'Dr. John Silva' },
+            'hod@uok.lk': { password: 'Hod@123', role: 'hod', name: 'Prof. Jane Perera' },
+            'dean@uok.lk': { password: 'Dean@123', role: 'dean', name: 'Prof. Michael Fernando' },
+            'sar@uok.lk': { password: 'Sar@123', role: 'sar', name: 'SAR Officer Kumar' },
+            'registrar@uok.lk': { password: 'Registrar@123', role: 'registrar', name: 'Registrar Bandara' }
+        };
+
+        // Password override storage (for demo reset flow)
+        const PASSWORD_OVERRIDES_KEY = 'vmsPasswordOverrides';
+        function getPasswordOverrides() {
+            try {
+                return JSON.parse(localStorage.getItem(PASSWORD_OVERRIDES_KEY) || '{}') || {};
+            } catch {
+                return {};
+            }
+        }
+        function setPasswordOverride(email, newPassword) {
+            const overrides = getPasswordOverrides();
+            overrides[email] = newPassword;
+            localStorage.setItem(PASSWORD_OVERRIDES_KEY, JSON.stringify(overrides));
+        }
+        function getPasswordForEmail(email) {
+            const overrides = getPasswordOverrides();
+            if (overrides[email]) return overrides[email];
+            return demoAccounts[email]?.password;
+        }
+
+        // Handle form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const spinner = document.getElementById('loginSpinner');
+            const text = document.getElementById('loginText');
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+            
+            // Show loading state
+            spinner.classList.remove('hidden');
+            text.textContent = 'Signing in...';
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Hide loading state
+                spinner.classList.add('hidden');
+                text.textContent = 'Sign In';
+                
+                // Validate credentials against demo accounts
+                if (demoAccounts[email]) {
+                    const account = demoAccounts[email];
+                    
+                    const expectedPassword = getPasswordForEmail(email);
+                    if (expectedPassword === password && account.role === role) {
+                        // Store user data in sessionStorage
+                        sessionStorage.setItem('userEmail', email);
+                        sessionStorage.setItem('userName', account.name);
+                        sessionStorage.setItem('userRole', role);
+                        sessionStorage.setItem('isLoggedIn', 'true');
+                        sessionStorage.setItem('loginTime', new Date().toISOString());
+                        
+                        // Also store in localStorage for compatibility
+                        const userData = {
+                            email: email,
+                            name: account.name,
+                            role: role,
+                            loginTime: new Date().toISOString()
+                        };
+                        localStorage.setItem('currentUser', JSON.stringify(userData));
+                        
+                        // Redirect based on role
+                        redirectToDashboard(role);
+                    } else if (account.role !== role) {
+                        alert('Error: Selected role does not match this account. Please select role: ' + account.role);
+                    } else {
+                        alert('Invalid password. Please try again.');
+                    }
+                } else {
+                    alert('Account not found. Please use a valid demo account email.');
+                }
+            }, 1500);
+        });
+
+        // ---------------- Forgot Password Flow ----------------
+        const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+        const forgotModal = document.getElementById('forgotModal');
+        const fpClose = document.getElementById('fpClose');
+        const fpAlert = document.getElementById('fpAlert');
+        const fpSubtitle = document.getElementById('fpSubtitle');
+        const fpStepRequest = document.getElementById('fpStepRequest');
+        const fpStepReset = document.getElementById('fpStepReset');
+
+        const fpEmail = document.getElementById('fpEmail');
+        const fpSendCode = document.getElementById('fpSendCode');
+        const fpSendSpinner = document.getElementById('fpSendSpinner');
+        const fpSendText = document.getElementById('fpSendText');
+
+        const fpCode = document.getElementById('fpCode');
+        const fpNewPassword = document.getElementById('fpNewPassword');
+        const fpConfirmPassword = document.getElementById('fpConfirmPassword');
+        const fpResetBtn = document.getElementById('fpResetBtn');
+        const fpResetSpinner = document.getElementById('fpResetSpinner');
+        const fpResetText = document.getElementById('fpResetText');
+        const fpBack = document.getElementById('fpBack');
+        const fpResend = document.getElementById('fpResend');
+
+        const FP_DEMO_PREFIX = 'vms_fp_demo_';
+
+        function showFpAlert(type, message) {
+            fpAlert.classList.remove('hidden');
+            const base = 'mt-4 rounded-lg border px-4 py-3 text-sm';
+            fpAlert.className = base;
+            if (type === 'success') {
+                fpAlert.classList.add('border-emerald-400/40', 'bg-emerald-900/25', 'text-emerald-100');
+            } else if (type === 'warning') {
+                fpAlert.classList.add('border-amber-400/40', 'bg-amber-900/25', 'text-amber-100');
+            } else {
+                fpAlert.classList.add('border-red-400/40', 'bg-red-900/25', 'text-red-100');
+            }
+            fpAlert.textContent = message;
+        }
+
+        function clearFpAlert() {
+            fpAlert.classList.add('hidden');
+            fpAlert.textContent = '';
+        }
+
+        function openForgotModal(prefillEmail) {
+            clearFpAlert();
+            fpSubtitle.textContent = 'Enter your email to receive a verification code.';
+            fpStepRequest.classList.remove('hidden');
+            fpStepReset.classList.add('hidden');
+            forgotModal.classList.remove('hidden');
+            forgotModal.classList.add('flex');
+            forgotModal.setAttribute('aria-hidden', 'false');
+            fpEmail.value = prefillEmail || document.getElementById('email').value || '';
+            setTimeout(() => fpEmail.focus(), 0);
+        }
+
+        function closeForgotModal() {
+            forgotModal.classList.add('hidden');
+            forgotModal.classList.remove('flex');
+            forgotModal.setAttribute('aria-hidden', 'true');
+        }
+
+        function goToResetStep(email) {
+            fpSubtitle.textContent = `We sent a code to ${email}. Enter it below to reset your password.`;
+            fpStepRequest.classList.add('hidden');
+            fpStepReset.classList.remove('hidden');
+            fpCode.value = '';
+            fpNewPassword.value = '';
+            fpConfirmPassword.value = '';
+            setTimeout(() => fpCode.focus(), 0);
+        }
+
+        function setButtonLoading(btnSpinner, btnTextEl, loading, loadingText, idleText) {
+            if (loading) {
+                btnSpinner.classList.remove('hidden');
+                btnTextEl.textContent = loadingText;
+            } else {
+                btnSpinner.classList.add('hidden');
+                btnTextEl.textContent = idleText;
+            }
+        }
+
+        async function postJson(url, body) {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 8000);
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body),
+                    signal: controller.signal
+                });
+                const text = await res.text();
+                let data;
+                try { data = text ? JSON.parse(text) : {}; } catch { data = { message: text }; }
+                if (!res.ok) {
+                    const msg = data?.message || `Request failed (${res.status})`;
+                    throw new Error(msg);
+                }
+                return data;
+            } finally {
+                clearTimeout(timeout);
+            }
+        }
+
+        function isValidEmail(value) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
+        }
+
+        function generate6DigitCode() {
+            return String(Math.floor(100000 + Math.random() * 900000));
+        }
+
+        function saveDemoCode(email, code) {
+            sessionStorage.setItem(`${FP_DEMO_PREFIX}${email}`, JSON.stringify({ code, createdAt: Date.now() }));
+        }
+
+        function getDemoCode(email) {
+            try {
+                const raw = sessionStorage.getItem(`${FP_DEMO_PREFIX}${email}`);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed?.code) return null;
+                // expire after 15 minutes
+                if (Date.now() - (parsed.createdAt || 0) > 15 * 60 * 1000) return null;
+                return parsed.code;
+            } catch {
+                return null;
+            }
+        }
+
+        forgotPasswordLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            openForgotModal();
+        });
+
+        fpClose.addEventListener('click', closeForgotModal);
+        forgotModal.addEventListener('click', (e) => {
+            if (e.target === forgotModal) closeForgotModal();
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !forgotModal.classList.contains('hidden')) closeForgotModal();
+        });
+
+        fpSendCode.addEventListener('click', async () => {
+            clearFpAlert();
+            const email = String(fpEmail.value || '').trim().toLowerCase();
+            if (!isValidEmail(email)) {
+                showFpAlert('error', 'Please enter a valid email address.');
+                return;
+            }
+
+            setButtonLoading(fpSendSpinner, fpSendText, true, 'Sending…', 'Send code');
+            fpSendCode.disabled = true;
+            try {
+                // Try backend endpoint first
+                // Expected backend: POST /api/auth/forgot-password  { email }
+                await postJson('/api/auth/forgot-password', { email });
+                showFpAlert('success', 'If your email exists, a reset code has been sent.');
+                goToResetStep(email);
+            } catch (err) {
+                // Demo fallback: generate a code locally
+                const code = generate6DigitCode();
+                saveDemoCode(email, code);
+                console.log(`[VMS Demo] Password reset code for ${email}: ${code}`);
+                showFpAlert('warning', `Demo mode: backend not reachable. Use code: ${code}`);
+                goToResetStep(email);
+            } finally {
+                setButtonLoading(fpSendSpinner, fpSendText, false, 'Sending…', 'Send code');
+                fpSendCode.disabled = false;
+            }
+        });
+
+        fpBack.addEventListener('click', () => {
+            clearFpAlert();
+            fpSubtitle.textContent = 'Enter your email to receive a verification code.';
+            fpStepReset.classList.add('hidden');
+            fpStepRequest.classList.remove('hidden');
+            setTimeout(() => fpEmail.focus(), 0);
+        });
+
+        fpResend.addEventListener('click', () => {
+            // go back to send step but keep email
+            fpBack.click();
+        });
+
+        fpResetBtn.addEventListener('click', async () => {
+            clearFpAlert();
+            const email = String(fpEmail.value || '').trim().toLowerCase();
+            const code = String(fpCode.value || '').trim();
+            const newPass = String(fpNewPassword.value || '');
+            const confirmPass = String(fpConfirmPassword.value || '');
+
+            if (!isValidEmail(email)) {
+                showFpAlert('error', 'Please enter a valid email address.');
+                return;
+            }
+            if (!/^\d{6}$/.test(code)) {
+                showFpAlert('error', 'Please enter the 6-digit verification code.');
+                return;
+            }
+            if (newPass.length < 8) {
+                showFpAlert('error', 'Password must be at least 8 characters.');
+                return;
+            }
+            if (newPass !== confirmPass) {
+                showFpAlert('error', 'Passwords do not match.');
+                return;
+            }
+
+            setButtonLoading(fpResetSpinner, fpResetText, true, 'Resetting…', 'Reset password');
+            fpResetBtn.disabled = true;
+            try {
+                // Try backend endpoint first
+                // Expected backend: POST /api/auth/reset-password { email, code, newPassword }
+                await postJson('/api/auth/reset-password', { email, code, newPassword: newPass });
+                showFpAlert('success', 'Password reset successful. You can sign in now.');
+                setTimeout(() => {
+                    closeForgotModal();
+                    document.getElementById('email').value = email;
+                    document.getElementById('password').value = '';
+                    document.getElementById('password').focus();
+                }, 900);
+            } catch (err) {
+                // Demo verification
+                const expected = getDemoCode(email);
+                if (!expected) {
+                    showFpAlert('error', 'Demo code expired. Please resend the code.');
+                    return;
+                }
+                if (expected !== code) {
+                    showFpAlert('error', 'Invalid code. Please try again.');
+                    return;
+                }
+                // Update password override so demo login accepts the new password
+                if (!demoAccounts[email]) {
+                    showFpAlert('warning', 'Demo mode: This email is not a demo account, but password was saved locally.');
+                }
+                setPasswordOverride(email, newPass);
+                showFpAlert('success', 'Demo mode: Password reset successful. You can sign in now.');
+                setTimeout(() => {
+                    closeForgotModal();
+                    document.getElementById('email').value = email;
+                    document.getElementById('password').value = '';
+                    document.getElementById('password').focus();
+                }, 900);
+            } finally {
+                setButtonLoading(fpResetSpinner, fpResetText, false, 'Resetting…', 'Reset password');
+                fpResetBtn.disabled = false;
+            }
+        });
+
+        function redirectToDashboard(role) {
+            const dashboardRoutes = {
+                'staff': 'lecturer-dashboard-new.html',
+                // Backwards compatibility (older sessions / pages may still set lecturer)
+                'lecturer': 'lecturer-dashboard-new.html',
+                'hod': 'hod-dashboard.html',
+                'dean': 'dean-dashboard.html',
+                'sar': 'sar-dashboard.html',
+                'registrar': 'registrar-dashboard.html',
+                'admin': 'admin-dashboard.html'
+            };
+            
+            const dashboardUrl = dashboardRoutes[role];
+            if (dashboardUrl) {
+                window.location.href = dashboardUrl;
+            } else {
+                alert('Invalid role selected');
+            }
+        }
+
+        // Auto-focus email field on page load
+        window.addEventListener('load', function() {
+            document.getElementById('email').focus();
+        });
+    </script>
+</body>
+</html>

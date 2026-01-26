@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintenance Management - UoK VMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-bg: #0f172a;
+            --secondary-bg: #1e293b;
+            --card-bg: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-red: #ef4444;
+        }
+        
+        body {
+            background: var(--primary-bg);
+            color: var(--text-primary);
+        }
+        
+        .card-gradient {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .nav-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            color: #e2e8f0;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(55, 65, 81, 0.3);
+        }
+        
+        .nav-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+        
+        .priority-critical { background: #dc2626; }
+        .priority-high { background: #f59e0b; }
+        .priority-medium { background: #3b82f6; }
+        .priority-low { background: #6b7280; }
+        
+        .status-scheduled { color: #3b82f6; }
+        .status-in-progress { color: #f59e0b; }
+        .status-completed { color: #10b981; }
+        .status-overdue { color: #ef4444; }
+        
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white">
+    <div class="flex min-h-screen">
+        <!-- Left Sidebar -->
+        <div class="w-80 fixed h-screen card-gradient border-r border-gray-600 overflow-y-auto">
+            <div class="p-6 border-b border-gray-600">
+                <h1 class="text-2xl font-bold text-white mb-2">🔧 Maintenance Center</h1>
+                <p class="text-sm text-gray-300">Vehicle Service & Repair Management</p>
+            </div>
+            
+            <nav class="p-4 space-y-2 pb-24">
+                <div class="nav-item active p-4 cursor-pointer" onclick="showSection('dashboard')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-tachometer-alt text-lg"></i>
+                        <div>
+                            <div class="font-medium">Dashboard</div>
+                            <div class="text-xs text-gray-300">Overview & alerts</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('schedule')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-calendar-alt text-lg"></i>
+                        <div>
+                            <div class="font-medium">Schedule</div>
+                            <div class="text-xs text-gray-300">Upcoming maintenance</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('active')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-wrench text-lg"></i>
+                        <div>
+                            <div class="font-medium">Active Jobs</div>
+                            <div class="text-xs text-gray-300">In-progress repairs</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('history')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-history text-lg"></i>
+                        <div>
+                            <div class="font-medium">History</div>
+                            <div class="text-xs text-gray-300">Completed services</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('report-issue')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-exclamation-triangle text-lg"></i>
+                        <div>
+                            <div class="font-medium">Report Issue</div>
+                            <div class="text-xs text-gray-300">Flag vehicle problem</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('analytics')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-chart-line text-lg"></i>
+                        <div>
+                            <div class="font-medium">Analytics</div>
+                            <div class="text-xs text-gray-300">Cost & trends</div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            
+            <div class="absolute bottom-4 left-4 right-4">
+                <button onclick="backToDashboard()" class="w-full p-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition duration-200">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="ml-80 flex-1 p-8 overflow-y-auto">
+            <!-- Dashboard Section -->
+            <div id="dashboard-section" class="content-section active">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-white mb-2">Maintenance Dashboard</h1>
+                    <p class="text-gray-300">Vehicle service tracking and management</p>
+                </div>
+
+                <!-- Stats Overview -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="stat-card p-6 rounded-xl">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-red-500 bg-opacity-20 p-3 rounded-lg">
+                                <i class="fas fa-exclamation-triangle text-2xl text-red-500"></i>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-3xl font-bold">5</p>
+                                <p class="text-xs text-gray-400">↑ +2 this week</p>
+                            </div>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-400">Critical Issues</h3>
+                        <p class="text-red-500 text-sm">⚠️ Requires immediate attention</p>
+                    </div>
+
+                    <div class="stat-card p-6 rounded-xl">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-yellow-500 bg-opacity-20 p-3 rounded-lg">
+                                <i class="fas fa-tools text-2xl text-yellow-500"></i>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-3xl font-bold">12</p>
+                                <p class="text-xs text-gray-400">3 overdue</p>
+                            </div>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-400">Scheduled Services</h3>
+                        <p class="text-yellow-500 text-sm">📅 Next 30 days</p>
+                    </div>
+
+                    <div class="stat-card p-6 rounded-xl">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-blue-500 bg-opacity-20 p-3 rounded-lg">
+                                <i class="fas fa-wrench text-2xl text-blue-500"></i>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-3xl font-bold">7</p>
+                                <p class="text-xs text-gray-400">Est. 3 days</p>
+                            </div>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-400">Active Jobs</h3>
+                        <p class="text-blue-500 text-sm">🔧 In progress</p>
+                    </div>
+
+                    <div class="stat-card p-6 rounded-xl">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="bg-purple-500 bg-opacity-20 p-3 rounded-lg">
+                                <i class="fas fa-dollar-sign text-2xl text-purple-500"></i>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-3xl font-bold">425K</p>
+                                <p class="text-xs text-gray-400">LKR this month</p>
+                            </div>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-400">Maintenance Cost</h3>
+                        <p class="text-purple-500 text-sm">💰 Budget: 500K</p>
+                    </div>
+                </div>
+
+                <!-- Critical Alerts & Active Jobs -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <!-- Critical Alerts -->
+                    <div class="card-gradient p-6 rounded-xl">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold">🚨 Critical Alerts</h2>
+                            <button class="text-sm text-blue-400 hover:text-blue-300">View All</button>
+                        </div>
+                        
+                        <div class="space-y-4" id="criticalAlerts">
+                            <!-- Critical alerts populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Active Maintenance Jobs -->
+                    <div class="card-gradient p-6 rounded-xl">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold">🔧 Active Jobs</h2>
+                            <button class="text-sm text-blue-400 hover:text-blue-300">View All</button>
+                        </div>
+                        
+                        <div class="space-y-4" id="activeJobs">
+                            <!-- Active jobs populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Maintenance -->
+                <div class="card-gradient p-6 rounded-xl">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold">📅 Upcoming Maintenance (Next 7 Days)</h2>
+                        <button onclick="showSection('schedule')" class="text-sm text-blue-400 hover:text-blue-300">Full Calendar</button>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="border-b border-gray-600">
+                                <tr>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Date</th>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Vehicle</th>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Service Type</th>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Priority</th>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Status</th>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="upcomingMaintenance">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule Section -->
+            <div id="schedule-section" class="content-section">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-white mb-2">Maintenance Schedule</h1>
+                    <p class="text-gray-300">Plan and manage service appointments</p>
+                </div>
+
+                <div class="card-gradient p-6 rounded-xl mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="flex space-x-4">
+                            <button onclick="changeMonth(-1)" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </button>
+                            <button onclick="changeMonth(1)" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        <h3 class="text-xl font-bold" id="currentMonth">October 2025</h3>
+                        <button onclick="scheduleNewMaintenance()" class="px-6 py-2 bg-green-600 hover:bg-green-700 rounded-lg">
+                            <i class="fas fa-plus mr-2"></i>Schedule Service
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-2" id="maintenanceCalendar">
+                        <!-- Calendar populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Scheduled Services List -->
+                <div class="card-gradient p-6 rounded-xl">
+                    <h3 class="text-xl font-bold mb-6">All Scheduled Services</h3>
+                    <div class="space-y-4" id="scheduledServicesList">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Jobs Section -->
+            <div id="active-section" class="content-section">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-white mb-2">Active Maintenance Jobs</h1>
+                    <p class="text-gray-300">Monitor ongoing repairs and services</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="activeJobsGrid">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- History Section -->
+            <div id="history-section" class="content-section">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-white mb-2">Maintenance History</h1>
+                    <p class="text-gray-300">Completed services and repairs</p>
+                </div>
+
+                <div class="card-gradient p-6 rounded-xl mb-6">
+                    <div class="flex space-x-4 mb-6">
+                        <input type="text" placeholder="Search by vehicle..." class="flex-1 bg-gray-700 border border-gray-600 rounded-lg px-4 py-2">
+                        <select class="bg-gray-700 border border-gray-600 rounded-lg px-4 py-2">
+                            <option>All Service Types</option>
+                            <option>Routine Service</option>
+                            <option>Engine Repair</option>
+                            <option>Brake System</option>
+                            <option>Tire Replacement</option>
+                        </select>
+                        <input type="date" class="bg-gray-700 border border-gray-600 rounded-lg px-4 py-2">
+                        <button class="px-6 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="border-b border-gray-600">
+                                <tr>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Date</th>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Vehicle</th>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Service Type</th>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Cost (LKR)</th>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Mechanic</th>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Duration</th>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="maintenanceHistory">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Report Issue Section -->
+            <div id="report-issue-section" class="content-section">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-white mb-2">Report Maintenance Issue</h1>
+                    <p class="text-gray-300">Flag a vehicle problem for service</p>
+                </div>
+
+                <div class="card-gradient p-6 rounded-xl max-w-4xl">
+                    <form id="reportIssueForm" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Vehicle *</label>
+                                <select required class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2">
+                                    <option value="">Select Vehicle</option>
+                                    <option>KI-1234 - Toyota Hiace</option>
+                                    <option>KI-5678 - Honda Civic</option>
+                                    <option>KI-9012 - Toyota Prado</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Priority Level *</label>
+                                <select required class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2">
+                                    <option value="">Select Priority</option>
+                                    <option value="critical">Critical - Immediate</option>
+                                    <option value="high">High - Within 24 hours</option>
+                                    <option value="medium">Medium - Within 3 days</option>
+                                    <option value="low">Low - Routine service</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Issue Category *</label>
+                                <select required class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2">
+                                    <option value="">Select Category</option>
+                                    <option>Engine Problem</option>
+                                    <option>Brake System</option>
+                                    <option>Tire Issue</option>
+                                    <option>Electrical System</option>
+                                    <option>AC/Heating</option>
+                                    <option>Transmission</option>
+                                    <option>Body/Paint</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Reported By</label>
+                                <input type="text" value="Admin User" readonly class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Current Mileage (km)</label>
+                                <input type="number" placeholder="e.g., 45000" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Estimated Cost (LKR)</label>
+                                <input type="number" placeholder="Optional" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Issue Description *</label>
+                            <textarea required rows="4" placeholder="Describe the problem in detail..." class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Attach Photos (Optional)</label>
+                            <input type="file" multiple accept="image/*" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2">
+                            <p class="text-xs text-gray-400 mt-1">Upload photos of the issue (Max 5 files)</p>
+                        </div>
+
+                        <div class="flex items-center space-x-3">
+                            <input type="checkbox" id="markUnavailable" class="w-4 h-4 rounded bg-gray-700 border-gray-600">
+                            <label for="markUnavailable" class="text-sm">Mark vehicle as unavailable immediately</label>
+                        </div>
+
+                        <div class="flex space-x-4">
+                            <button type="submit" class="px-6 py-3 bg-red-600 hover:bg-red-700 rounded-lg font-medium">
+                                <i class="fas fa-exclamation-triangle mr-2"></i>Submit Issue Report
+                            </button>
+                            <button type="button" onclick="scheduleNewMaintenance()" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium">
+                                <i class="fas fa-calendar mr-2"></i>Schedule Service Instead
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div id="analytics-section" class="content-section">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-white mb-2">Maintenance Analytics</h1>
+                    <p class="text-gray-300">Cost analysis and service trends</p>
+                </div>
+
+                <!-- Cost Overview -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="stat-card p-6 rounded-xl">
+                        <h3 class="text-sm font-medium text-gray-400 mb-2">This Month</h3>
+                        <p class="text-3xl font-bold mb-2">LKR 425,000</p>
+                        <p class="text-sm text-green-400">↓ 12% from last month</p>
+                    </div>
+                    <div class="stat-card p-6 rounded-xl">
+                        <h3 class="text-sm font-medium text-gray-400 mb-2">This Year</h3>
+                        <p class="text-3xl font-bold mb-2">LKR 4.8M</p>
+                        <p class="text-sm text-red-400">↑ 8% from last year</p>
+                    </div>
+                    <div class="stat-card p-6 rounded-xl">
+                        <h3 class="text-sm font-medium text-gray-400 mb-2">Average per Vehicle</h3>
+                        <p class="text-3xl font-bold mb-2">LKR 85,000</p>
+                        <p class="text-sm text-gray-400">Per year</p>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <div class="card-gradient p-6 rounded-xl">
+                        <h3 class="text-lg font-bold mb-4">Monthly Cost Trend</h3>
+                        <div class="h-64 flex items-center justify-center text-gray-400">
+                            <div class="text-center">
+                                <i class="fas fa-chart-line text-6xl mb-4"></i>
+                                <p>Cost trend chart would display here</p>
+                                <p class="text-sm">(Chart.js integration)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-gradient p-6 rounded-xl">
+                        <h3 class="text-lg font-bold mb-4">Service Type Distribution</h3>
+                        <div class="h-64 flex items-center justify-center text-gray-400">
+                            <div class="text-center">
+                                <i class="fas fa-chart-pie text-6xl mb-4"></i>
+                                <p>Service distribution chart</p>
+                                <p class="text-sm">(Chart.js integration)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Vehicles by Maintenance Cost -->
+                <div class="card-gradient p-6 rounded-xl">
+                    <h3 class="text-xl font-bold mb-6">Top Vehicles by Maintenance Cost (This Year)</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-gray-700 rounded-lg">
+                            <div>
+                                <p class="font-medium">KI-1234 - Toyota Hiace</p>
+                                <p class="text-sm text-gray-400">15 services | 45,000 km</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xl font-bold text-red-400">LKR 285,000</p>
+                                <p class="text-xs text-gray-400">35% of total</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-4 bg-gray-700 rounded-lg">
+                            <div>
+                                <p class="font-medium">KI-9012 - Toyota Prado</p>
+                                <p class="text-sm text-gray-400">12 services | 38,000 km</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xl font-bold text-yellow-400">LKR 195,000</p>
+                                <p class="text-xs text-gray-400">24% of total</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-4 bg-gray-700 rounded-lg">
+                            <div>
+                                <p class="font-medium">KI-5678 - Honda Civic</p>
+                                <p class="text-sm text-gray-400">8 services | 28,000 km</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xl font-bold text-green-400">LKR 125,000</p>
+                                <p class="text-xs text-gray-400">15% of total</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample Data
+        const criticalAlerts = [
+            { vehicle: 'KI-1234', issue: 'Engine overheating', reported: '2 hours ago', priority: 'critical' },
+            { vehicle: 'KI-5678', issue: 'Brake system warning', reported: '5 hours ago', priority: 'critical' },
+            { vehicle: 'KI-9012', issue: 'Transmission problem', reported: '1 day ago', priority: 'high' }
+        ];
+
+        const activeJobs = [
+            { vehicle: 'KI-3456', service: 'Engine overhaul', mechanic: 'Mr. Silva', progress: 65, eta: '2 days' },
+            { vehicle: 'KI-7890', service: 'Brake replacement', mechanic: 'Mr. Perera', progress: 90, eta: '4 hours' },
+            { vehicle: 'KI-2345', service: 'Tire replacement', mechanic: 'Mr. Fernando', progress: 40, eta: '1 day' }
+        ];
+
+        const upcomingServices = [
+            { date: 'Oct 17', vehicle: 'KI-1234', service: 'Routine Service', priority: 'medium', status: 'scheduled' },
+            { date: 'Oct 18', vehicle: 'KI-5678', service: 'Engine Check', priority: 'high', status: 'scheduled' },
+            { date: 'Oct 19', vehicle: 'KI-9012', service: 'AC Service', priority: 'low', status: 'scheduled' },
+            { date: 'Oct 20', vehicle: 'KI-3456', service: 'Oil Change', priority: 'medium', status: 'scheduled' }
+        ];
+
+        const maintenanceHistoryData = [
+            { date: 'Oct 10, 2025', vehicle: 'KI-1234', service: 'Routine Service', cost: 25000, mechanic: 'Mr. Silva', duration: '4 hours' },
+            { date: 'Oct 08, 2025', vehicle: 'KI-5678', service: 'Brake Pad Replacement', cost: 35000, mechanic: 'Mr. Perera', duration: '3 hours' },
+            { date: 'Oct 05, 2025', vehicle: 'KI-9012', service: 'Engine Oil Change', cost: 15000, mechanic: 'Mr. Fernando', duration: '2 hours' }
+        ];
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId + '-section').classList.add('active');
+            event.target.closest('.nav-item').classList.add('active');
+            
+            // Load section-specific data
+            if (sectionId === 'dashboard') renderDashboard();
+            if (sectionId === 'schedule') renderSchedule();
+            if (sectionId === 'active') renderActiveJobs();
+            if (sectionId === 'history') renderHistory();
+        }
+
+        // Render Dashboard
+        function renderDashboard() {
+            // Critical Alerts
+            const alertsContainer = document.getElementById('criticalAlerts');
+            alertsContainer.innerHTML = criticalAlerts.map(alert => `
+                <div class="flex items-start space-x-3 p-4 bg-red-900 bg-opacity-30 rounded-lg border border-red-500">
+                    <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse mt-2"></div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-start mb-2">
+                            <p class="font-medium">${alert.vehicle}</p>
+                            <span class="text-xs px-2 py-1 priority-${alert.priority} rounded-full">${alert.priority.toUpperCase()}</span>
+                        </div>
+                        <p class="text-sm text-gray-300">${alert.issue}</p>
+                        <p class="text-xs text-gray-400 mt-1">${alert.reported}</p>
+                    </div>
+                    <button onclick="viewIssueDetails('${alert.vehicle}')" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 rounded text-sm">
+                        View
+                    </button>
+                </div>
+            `).join('');
+
+            // Active Jobs
+            const jobsContainer = document.getElementById('activeJobs');
+            jobsContainer.innerHTML = activeJobs.map(job => `
+                <div class="p-4 bg-gray-800 rounded-lg">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <p class="font-medium">${job.vehicle}</p>
+                            <p class="text-sm text-gray-400">${job.service}</p>
+                        </div>
+                        <p class="text-xs text-blue-400">ETA: ${job.eta}</p>
+                    </div>
+                    <div class="mb-2">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span>Progress</span>
+                            <span>${job.progress}%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="bg-blue-600 h-2 rounded-full" style="width: ${job.progress}%"></div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400">👨‍🔧 ${job.mechanic}</p>
+                </div>
+            `).join('');
+
+            // Upcoming Maintenance
+            const upcomingTable = document.getElementById('upcomingMaintenance');
+            upcomingTable.innerHTML = upcomingServices.map(service => `
+                <tr class="border-b border-gray-700">
+                    <td class="py-3">${service.date}</td>
+                    <td class="py-3">${service.vehicle}</td>
+                    <td class="py-3">${service.service}</td>
+                    <td class="py-3"><span class="px-2 py-1 priority-${service.priority} rounded-full text-xs">${service.priority}</span></td>
+                    <td class="py-3"><span class="status-${service.status}">${service.status}</span></td>
+                    <td class="py-3">
+                        <button onclick="viewServiceDetails()" class="text-blue-400 hover:text-blue-300 mr-2">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button onclick="editService()" class="text-yellow-400 hover:text-yellow-300">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Render Active Jobs
+        function renderActiveJobs() {
+            const jobsGrid = document.getElementById('activeJobsGrid');
+            jobsGrid.innerHTML = activeJobs.map(job => `
+                <div class="card-gradient p-6 rounded-xl">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold">${job.vehicle}</h3>
+                            <p class="text-gray-400">${job.service}</p>
+                        </div>
+                        <span class="px-3 py-1 bg-blue-600 rounded-full text-sm">${job.progress}%</span>
+                    </div>
+                    <div class="mb-4">
+                        <div class="w-full bg-gray-700 rounded-full h-3">
+                            <div class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: ${job.progress}%"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <p><i class="fas fa-user-tie mr-2 text-gray-400"></i> Mechanic: ${job.mechanic}</p>
+                        <p><i class="fas fa-clock mr-2 text-gray-400"></i> ETA: ${job.eta}</p>
+                    </div>
+                    <div class="mt-4 flex space-x-2">
+                        <button onclick="updateJobProgress()" class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg">
+                            Update Progress
+                        </button>
+                        <button onclick="completeJob()" class="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 rounded-lg">
+                            Mark Complete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render History
+        function renderHistory() {
+            const historyTable = document.getElementById('maintenanceHistory');
+            historyTable.innerHTML = maintenanceHistoryData.map(record => `
+                <tr class="border-b border-gray-700">
+                    <td class="py-3">${record.date}</td>
+                    <td class="py-3">${record.vehicle}</td>
+                    <td class="py-3">${record.service}</td>
+                    <td class="py-3">${record.cost.toLocaleString()}</td>
+                    <td class="py-3">${record.mechanic}</td>
+                    <td class="py-3">${record.duration}</td>
+                    <td class="py-3">
+                        <button onclick="viewServiceReport()" class="text-blue-400 hover:text-blue-300 mr-2">
+                            <i class="fas fa-file-alt"></i>
+                        </button>
+                        <button onclick="downloadReceipt()" class="text-green-400 hover:text-green-300">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Action Functions
+        function scheduleNewMaintenance() {
+            alert('Opening maintenance scheduling form...');
+        }
+
+        function viewIssueDetails(vehicle) {
+            alert(`Viewing details for ${vehicle} issue...`);
+        }
+
+        function viewServiceDetails() {
+            alert('Opening service details...');
+        }
+
+        function updateJobProgress() {
+            alert('Update job progress...');
+        }
+
+        function completeJob() {
+            if (confirm('Mark this job as complete?')) {
+                alert('Job marked as complete!');
+            }
+        }
+
+        function viewServiceReport() {
+            alert('Opening service report...');
+        }
+
+        function downloadReceipt() {
+            alert('Downloading receipt...');
+        }
+
+        function backToDashboard() {
+            const role = sessionStorage.getItem('userRole');
+            if (role === 'sar') {
+                window.location.href = 'sar-dashboard.html';
+                return;
+            }
+            if (role === 'registrar') {
+                window.location.href = 'registrar-dashboard.html';
+                return;
+            }
+            window.location.href = 'admin-dashboard.html';
+        }
+
+        // Session validation (allow Admin, SAR, Registrar)
+        window.addEventListener('load', function() {
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            const userRole = sessionStorage.getItem('userRole');
+
+            if (!isLoggedIn || isLoggedIn !== 'true') {
+                alert('Please log in to access maintenance management.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const allowedRoles = ['admin', 'sar', 'registrar'];
+            if (!allowedRoles.includes(userRole)) {
+                alert('Access denied. Admin/SAR/Registrar privileges required.');
+                window.location.href = 'login.html';
+            }
+        });
+
+        // Form Submission
+        document.getElementById('reportIssueForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Issue reported successfully! The vehicle will be flagged for maintenance.');
+            this.reset();
+            showSection('dashboard');
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderDashboard();
+        });
+    </script>
+</body>
+</html>

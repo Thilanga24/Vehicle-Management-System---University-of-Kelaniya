@@ -131,7 +131,7 @@
             </nav>
             
             <div class="absolute bottom-4 left-4 right-4">
-                <button onclick="window.location.href='admin-dashboard.html'" class="w-full p-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition duration-200">
+                <button onclick="backToDashboard()" class="w-full p-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition duration-200">
                     <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
                 </button>
             </div>
@@ -489,6 +489,37 @@
         function viewHistory(id) {
             alert(`View history for vehicle with ID: ${id}`);
         }
+
+        function backToDashboard() {
+            const role = sessionStorage.getItem('userRole');
+            if (role === 'sar') {
+                window.location.href = 'sar-dashboard.html';
+                return;
+            }
+            if (role === 'registrar') {
+                window.location.href = 'registrar-dashboard.html';
+                return;
+            }
+            window.location.href = 'admin-dashboard.html';
+        }
+
+        // Session validation (allow Admin, SAR, Registrar)
+        window.addEventListener('load', function() {
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            const userRole = sessionStorage.getItem('userRole');
+
+            if (!isLoggedIn || isLoggedIn !== 'true') {
+                alert('Please log in to access vehicle management.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const allowedRoles = ['admin', 'sar', 'registrar'];
+            if (!allowedRoles.includes(userRole)) {
+                alert('Access denied. Admin/SAR/Registrar privileges required.');
+                window.location.href = 'login.html';
+            }
+        });
 
         // Add vehicle form submission
         document.getElementById('addVehicleForm').addEventListener('submit', function(e) {

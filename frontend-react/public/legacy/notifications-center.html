@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications Center - UoK VMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-bg: #0f172a;
+            --secondary-bg: #1e293b;
+            --card-bg: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-red: #ef4444;
+        }
+        
+        body {
+            background: var(--primary-bg);
+            color: var(--text-primary);
+        }
+        
+        .card-gradient {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .nav-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            color: #e2e8f0;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(55, 65, 81, 0.3);
+        }
+        
+        .nav-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+        
+        .notification-unread {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .notification-read {
+            opacity: 0.7;
+        }
+        
+        .notification-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .badge-unread {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white">
+    <div class="flex min-h-screen">
+        <!-- Left Sidebar -->
+        <div class="w-80 fixed h-screen card-gradient border-r border-gray-600 overflow-y-auto">
+            <div class="p-6 border-b border-gray-600">
+                <div class="flex items-center justify-between mb-2">
+                    <h1 class="text-2xl font-bold text-white">🔔 Notifications</h1>
+                    <span id="totalUnreadBadge" class="bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full badge-unread">12</span>
+                </div>
+                <p class="text-sm text-gray-300">Message & Alert Center</p>
+            </div>
+            
+            <nav class="p-4 space-y-2 pb-24">
+                <div class="nav-item active p-4 cursor-pointer" onclick="showSection('all')">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-inbox text-lg"></i>
+                            <div>
+                                <div class="font-medium">All Notifications</div>
+                                <div class="text-xs text-gray-300">All messages</div>
+                            </div>
+                        </div>
+                        <span class="bg-gray-700 text-white text-xs px-2 py-1 rounded-full">45</span>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('unread')">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-envelope text-lg"></i>
+                            <div>
+                                <div class="font-medium">Unread</div>
+                                <div class="text-xs text-gray-300">New messages</div>
+                            </div>
+                        </div>
+                        <span class="bg-red-600 text-white text-xs px-2 py-1 rounded-full badge-unread">12</span>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('approvals')">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-check-circle text-lg"></i>
+                            <div>
+                                <div class="font-medium">Approvals</div>
+                                <div class="text-xs text-gray-300">Status updates</div>
+                            </div>
+                        </div>
+                        <span class="bg-green-600 text-white text-xs px-2 py-1 rounded-full">8</span>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('reservations')">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-calendar-check text-lg"></i>
+                            <div>
+                                <div class="font-medium">Reservations</div>
+                                <div class="text-xs text-gray-300">Booking updates</div>
+                            </div>
+                        </div>
+                        <span class="bg-blue-600 text-white text-xs px-2 py-1 rounded-full">15</span>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('maintenance')">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-wrench text-lg"></i>
+                            <div>
+                                <div class="font-medium">Maintenance</div>
+                                <div class="text-xs text-gray-300">Service alerts</div>
+                            </div>
+                        </div>
+                        <span class="bg-yellow-600 text-white text-xs px-2 py-1 rounded-full">5</span>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('system')">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-cog text-lg"></i>
+                            <div>
+                                <div class="font-medium">System</div>
+                                <div class="text-xs text-gray-300">System messages</div>
+                            </div>
+                        </div>
+                        <span class="bg-purple-600 text-white text-xs px-2 py-1 rounded-full">5</span>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('sms')">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-sms text-lg"></i>
+                            <div>
+                                <div class="font-medium">SMS History</div>
+                                <div class="text-xs text-gray-300">Sent SMS</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('settings')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-bell text-lg"></i>
+                        <div>
+                            <div class="font-medium">Settings</div>
+                            <div class="text-xs text-gray-300">Notification preferences</div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            
+            <div class="absolute bottom-4 left-4 right-4">
+                <button onclick="window.location.href='admin-dashboard.html'" class="w-full p-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition duration-200">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="ml-80 flex-1 p-8 overflow-y-auto">
+            <!-- All Notifications Section -->
+            <div id="all-section" class="content-section active">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h1 class="text-3xl font-bold text-white mb-2">All Notifications</h1>
+                        <p class="text-gray-300">View all your messages and alerts</p>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button onclick="markAllAsRead()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg">
+                            <i class="fas fa-check-double mr-2"></i>Mark All Read
+                        </button>
+                        <button onclick="clearAllNotifications()" class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg">
+                            <i class="fas fa-trash mr-2"></i>Clear All
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="stat-card p-6 rounded-xl">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-400">Total</p>
+                                <p class="text-3xl font-bold">45</p>
+                            </div>
+                            <i class="fas fa-inbox text-3xl text-blue-500"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card p-6 rounded-xl">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-400">Unread</p>
+                                <p class="text-3xl font-bold text-red-400">12</p>
+                            </div>
+                            <i class="fas fa-envelope text-3xl text-red-500"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card p-6 rounded-xl">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-400">Today</p>
+                                <p class="text-3xl font-bold text-green-400">8</p>
+                            </div>
+                            <i class="fas fa-clock text-3xl text-green-500"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card p-6 rounded-xl">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-400">This Week</p>
+                                <p class="text-3xl font-bold text-purple-400">25</p>
+                            </div>
+                            <i class="fas fa-calendar-week text-3xl text-purple-500"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="card-gradient p-4 rounded-xl mb-6">
+                    <div class="flex items-center space-x-4">
+                        <i class="fas fa-filter text-gray-400"></i>
+                        <button onclick="filterNotifications('all')" class="px-4 py-2 bg-blue-600 rounded-lg">All</button>
+                        <button onclick="filterNotifications('unread')" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg">Unread</button>
+                        <button onclick="filterNotifications('today')" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg">Today</button>
+                        <button onclick="filterNotifications('week')" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg">This Week</button>
+                        <select class="bg-gray-700 border border-gray-600 rounded-lg px-4 py-2">
+                            <option>All Types</option>
+                            <option>Approvals</option>
+                            <option>Reservations</option>
+                            <option>Maintenance</option>
+                            <option>System</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Notifications List -->
+                <div class="space-y-4" id="allNotificationsList">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Unread Notifications Section -->
+            <div id="unread-section" class="content-section">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h1 class="text-3xl font-bold text-white mb-2">Unread Notifications</h1>
+                        <p class="text-gray-300">Messages requiring your attention</p>
+                    </div>
+                    <button onclick="markAllAsRead()" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg">
+                        <i class="fas fa-check-double mr-2"></i>Mark All Read
+                    </button>
+                </div>
+
+                <div class="space-y-4" id="unreadNotificationsList">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Approvals Section -->
+            <div id="approvals-section" class="content-section">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-white mb-2">Approval Notifications</h1>
+                    <p class="text-gray-300">Status updates on your reservation requests</p>
+                </div>
+
+                <div class="space-y-4" id="approvalsNotificationsList">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Reservations Section -->
+            <div id="reservations-section" class="content-section">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-white mb-2">Reservation Notifications</h1>
+                    <p class="text-gray-300">Booking confirmations and updates</p>
+                </div>
+
+                <div class="space-y-4" id="reservationsNotificationsList">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Maintenance Section -->
+            <div id="maintenance-section" class="content-section">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-white mb-2">Maintenance Alerts</h1>
+                    <p class="text-gray-300">Vehicle service and repair notifications</p>
+                </div>
+
+                <div class="space-y-4" id="maintenanceNotificationsList">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- System Section -->
+            <div id="system-section" class="content-section">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-white mb-2">System Notifications</h1>
+                    <p class="text-gray-300">System updates and announcements</p>
+                </div>
+
+                <div class="space-y-4" id="systemNotificationsList">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- SMS History Section -->
+            <div id="sms-section" class="content-section">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-white mb-2">SMS History</h1>
+                    <p class="text-gray-300">Track SMS notifications sent to users</p>
+                </div>
+
+                <div class="card-gradient p-6 rounded-xl mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="text-center p-4 bg-gray-800 rounded-lg">
+                            <i class="fas fa-sms text-3xl text-blue-500 mb-2"></i>
+                            <p class="text-sm text-gray-400">Total SMS Sent</p>
+                            <p class="text-2xl font-bold">1,245</p>
+                        </div>
+                        <div class="text-center p-4 bg-gray-800 rounded-lg">
+                            <i class="fas fa-check-circle text-3xl text-green-500 mb-2"></i>
+                            <p class="text-sm text-gray-400">Delivered</p>
+                            <p class="text-2xl font-bold">1,198</p>
+                        </div>
+                        <div class="text-center p-4 bg-gray-800 rounded-lg">
+                            <i class="fas fa-exclamation-triangle text-3xl text-red-500 mb-2"></i>
+                            <p class="text-sm text-gray-400">Failed</p>
+                            <p class="text-2xl font-bold">47</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-gradient p-6 rounded-xl">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold">Recent SMS</h3>
+                        <button onclick="sendTestSMS()" class="px-4 py-2 bg-green-600 hover:bg-green-700 rounded-lg">
+                            <i class="fas fa-paper-plane mr-2"></i>Send Test SMS
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="border-b border-gray-600">
+                                <tr>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Timestamp</th>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Recipient</th>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Phone</th>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Message</th>
+                                    <th class="pb-3 text-sm font-medium text-gray-400">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="smsHistoryTable">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settings-section" class="content-section">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-white mb-2">Notification Settings</h1>
+                    <p class="text-gray-300">Manage your notification preferences</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Email Notifications -->
+                    <div class="card-gradient p-6 rounded-xl">
+                        <h3 class="text-xl font-bold mb-6 flex items-center">
+                            <i class="fas fa-envelope mr-3 text-blue-500"></i>
+                            Email Notifications
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
+                                <div>
+                                    <p class="font-medium">Reservation Confirmations</p>
+                                    <p class="text-sm text-gray-400">Get email when reservation is confirmed</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
+                                <div>
+                                    <p class="font-medium">Approval Status Updates</p>
+                                    <p class="text-sm text-gray-400">Notify when approval status changes</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
+                                <div>
+                                    <p class="font-medium">Maintenance Alerts</p>
+                                    <p class="text-sm text-gray-400">Vehicle service reminders</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
+                                <div>
+                                    <p class="font-medium">Weekly Summary</p>
+                                    <p class="text-sm text-gray-400">Weekly activity digest</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SMS Notifications -->
+                    <div class="card-gradient p-6 rounded-xl">
+                        <h3 class="text-xl font-bold mb-6 flex items-center">
+                            <i class="fas fa-sms mr-3 text-green-500"></i>
+                            SMS Notifications
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
+                                <div>
+                                    <p class="font-medium">Booking Confirmations</p>
+                                    <p class="text-sm text-gray-400">SMS for confirmed reservations</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
+                                <div>
+                                    <p class="font-medium">Trip Reminders</p>
+                                    <p class="text-sm text-gray-400">24h before scheduled trip</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
+                                <div>
+                                    <p class="font-medium">Driver Assignment</p>
+                                    <p class="text-sm text-gray-400">When driver is assigned</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
+                                <div>
+                                    <p class="font-medium">Emergency Alerts</p>
+                                    <p class="text-sm text-gray-400">Critical system notifications</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- In-App Notifications -->
+                    <div class="card-gradient p-6 rounded-xl">
+                        <h3 class="text-xl font-bold mb-6 flex items-center">
+                            <i class="fas fa-bell mr-3 text-yellow-500"></i>
+                            In-App Notifications
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
+                                <div>
+                                    <p class="font-medium">Sound Alerts</p>
+                                    <p class="text-sm text-gray-400">Play sound for new notifications</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
+                                <div>
+                                    <p class="font-medium">Desktop Notifications</p>
+                                    <p class="text-sm text-gray-400">Browser push notifications</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-600"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
+                                <div>
+                                    <p class="font-medium">Badge Counters</p>
+                                    <p class="text-sm text-gray-400">Show unread count</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-600"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notification Frequency -->
+                    <div class="card-gradient p-6 rounded-xl">
+                        <h3 class="text-xl font-bold mb-6 flex items-center">
+                            <i class="fas fa-clock mr-3 text-purple-500"></i>
+                            Notification Frequency
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Digest Frequency</label>
+                                <select class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2">
+                                    <option>Real-time (Immediate)</option>
+                                    <option>Hourly Digest</option>
+                                    <option>Daily Digest</option>
+                                    <option>Weekly Digest</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Quiet Hours</label>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs text-gray-400 mb-1">Start</label>
+                                        <input type="time" value="22:00" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-400 mb-1">End</label>
+                                        <input type="time" value="08:00" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
+                                <div>
+                                    <p class="font-medium">Do Not Disturb</p>
+                                    <p class="text-sm text-gray-400">Mute all non-critical notifications</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex space-x-4">
+                    <button onclick="saveNotificationSettings()" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium">
+                        <i class="fas fa-save mr-2"></i>Save Settings
+                    </button>
+                    <button onclick="resetToDefaults()" class="px-6 py-3 bg-gray-600 hover:bg-gray-700 rounded-lg font-medium">
+                        <i class="fas fa-undo mr-2"></i>Reset to Defaults
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample Notifications Data
+        const notifications = [
+            { id: 1, type: 'approval', title: 'Reservation Approved', message: 'Your reservation for Toyota Hiace (KI-1234) to Colombo on Oct 20 has been approved by Dean.', time: '5 minutes ago', read: false, icon: 'check-circle', color: 'green' },
+            { id: 2, type: 'reservation', title: 'Booking Confirmed', message: 'Your vehicle reservation has been confirmed. Driver: Mr. Perera, Phone: +94 77 123 4567', time: '15 minutes ago', read: false, icon: 'calendar-check', color: 'blue' },
+            { id: 3, type: 'maintenance', title: 'Vehicle Under Maintenance', message: 'KI-5678 is currently under maintenance. Expected completion: Oct 18, 2025.', time: '1 hour ago', read: false, icon: 'wrench', color: 'yellow' },
+            { id: 4, type: 'approval', title: 'HOD Approved Request', message: 'Your request has been approved by HOD and forwarded to Dean for final approval.', time: '2 hours ago', read: true, icon: 'user-check', color: 'green' },
+            { id: 5, type: 'system', title: 'System Maintenance Notice', message: 'Scheduled system maintenance on Oct 22 from 2:00 AM to 4:00 AM. Services may be unavailable.', time: '3 hours ago', read: false, icon: 'cog', color: 'purple' },
+            { id: 6, type: 'reservation', title: 'Trip Reminder', message: 'Reminder: Your trip to Kandy is scheduled for tomorrow at 9:00 AM. Vehicle: KI-9012', time: '5 hours ago', read: true, icon: 'bell', color: 'blue' },
+            { id: 7, type: 'maintenance', title: 'Service Completed', message: 'Regular maintenance completed for KI-1234. Vehicle is now available for reservations.', time: '1 day ago', read: true, icon: 'check-circle', color: 'green' },
+            { id: 8, type: 'approval', title: 'Request Rejected', message: 'Your reservation request for Oct 25 was rejected. Reason: Vehicle not available for long distance trips.', time: '2 days ago', read: true, icon: 'times-circle', color: 'red' }
+        ];
+
+        const smsHistory = [
+            { time: 'Oct 16, 10:30 AM', recipient: 'Dr. Silva', phone: '+94 77 123 4567', message: 'Your reservation for KI-1234 is confirmed...', status: 'delivered' },
+            { time: 'Oct 16, 09:15 AM', recipient: 'Prof. Perera', phone: '+94 77 234 5678', message: 'Trip reminder: Your trip to Kandy...', status: 'delivered' },
+            { time: 'Oct 16, 08:45 AM', recipient: 'Mr. Fernando', phone: '+94 77 345 6789', message: 'Driver assignment: You are assigned...', status: 'delivered' },
+            { time: 'Oct 15, 05:20 PM', recipient: 'Dr. Jayawardena', phone: '+94 77 456 7890', message: 'Booking confirmation: Your request...', status: 'failed' }
+        ];
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId + '-section').classList.add('active');
+            event.target.closest('.nav-item').classList.add('active');
+            
+            // Render section-specific content
+            if (sectionId === 'all') renderAllNotifications();
+            if (sectionId === 'unread') renderUnreadNotifications();
+            if (sectionId === 'approvals') renderApprovalNotifications();
+            if (sectionId === 'reservations') renderReservationNotifications();
+            if (sectionId === 'maintenance') renderMaintenanceNotifications();
+            if (sectionId === 'system') renderSystemNotifications();
+            if (sectionId === 'sms') renderSMSHistory();
+        }
+
+        // Render Functions
+        function renderAllNotifications() {
+            const container = document.getElementById('allNotificationsList');
+            container.innerHTML = notifications.map(notif => createNotificationCard(notif)).join('');
+        }
+
+        function renderUnreadNotifications() {
+            const container = document.getElementById('unreadNotificationsList');
+            const unread = notifications.filter(n => !n.read);
+            container.innerHTML = unread.length > 0 
+                ? unread.map(notif => createNotificationCard(notif)).join('')
+                : '<div class="card-gradient p-8 rounded-xl text-center"><i class="fas fa-inbox text-6xl text-gray-600 mb-4"></i><p class="text-gray-400">No unread notifications</p></div>';
+        }
+
+        function renderApprovalNotifications() {
+            const container = document.getElementById('approvalsNotificationsList');
+            const approvals = notifications.filter(n => n.type === 'approval');
+            container.innerHTML = approvals.map(notif => createNotificationCard(notif)).join('');
+        }
+
+        function renderReservationNotifications() {
+            const container = document.getElementById('reservationsNotificationsList');
+            const reservations = notifications.filter(n => n.type === 'reservation');
+            container.innerHTML = reservations.map(notif => createNotificationCard(notif)).join('');
+        }
+
+        function renderMaintenanceNotifications() {
+            const container = document.getElementById('maintenanceNotificationsList');
+            const maintenance = notifications.filter(n => n.type === 'maintenance');
+            container.innerHTML = maintenance.map(notif => createNotificationCard(notif)).join('');
+        }
+
+        function renderSystemNotifications() {
+            const container = document.getElementById('systemNotificationsList');
+            const system = notifications.filter(n => n.type === 'system');
+            container.innerHTML = system.map(notif => createNotificationCard(notif)).join('');
+        }
+
+        function renderSMSHistory() {
+            const table = document.getElementById('smsHistoryTable');
+            table.innerHTML = smsHistory.map(sms => `
+                <tr class="border-b border-gray-700">
+                    <td class="py-3">${sms.time}</td>
+                    <td class="py-3">${sms.recipient}</td>
+                    <td class="py-3">${sms.phone}</td>
+                    <td class="py-3 max-w-xs truncate">${sms.message}</td>
+                    <td class="py-3">
+                        <span class="px-2 py-1 ${sms.status === 'delivered' ? 'bg-green-900 text-green-400' : 'bg-red-900 text-red-400'} rounded-full text-xs">
+                            ${sms.status}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Create Notification Card
+        function createNotificationCard(notif) {
+            return `
+                <div class="card-gradient p-4 rounded-xl notification-item ${notif.read ? 'notification-read' : 'notification-unread'} cursor-pointer" onclick="markAsRead(${notif.id})">
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0">
+                            <div class="w-12 h-12 rounded-full bg-${notif.color}-500 bg-opacity-20 flex items-center justify-center">
+                                <i class="fas fa-${notif.icon} text-${notif.color}-500"></i>
+                            </div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between mb-2">
+                                <p class="font-medium">${notif.title}</p>
+                                ${!notif.read ? '<div class="w-2 h-2 bg-blue-500 rounded-full"></div>' : ''}
+                            </div>
+                            <p class="text-sm text-gray-400 mb-2">${notif.message}</p>
+                            <p class="text-xs text-gray-500">${notif.time}</p>
+                        </div>
+                        <button onclick="event.stopPropagation(); deleteNotification(${notif.id})" class="text-gray-500 hover:text-red-400">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Action Functions
+        function markAsRead(id) {
+            const notif = notifications.find(n => n.id === id);
+            if (notif) notif.read = true;
+            updateUnreadCount();
+            renderAllNotifications();
+        }
+
+        function markAllAsRead() {
+            notifications.forEach(n => n.read = true);
+            updateUnreadCount();
+            alert('All notifications marked as read!');
+            renderAllNotifications();
+        }
+
+        function deleteNotification(id) {
+            if (confirm('Delete this notification?')) {
+                const index = notifications.findIndex(n => n.id === id);
+                if (index > -1) notifications.splice(index, 1);
+                renderAllNotifications();
+            }
+        }
+
+        function clearAllNotifications() {
+            if (confirm('Clear all notifications? This cannot be undone.')) {
+                notifications.length = 0;
+                renderAllNotifications();
+                alert('All notifications cleared!');
+            }
+        }
+
+        function updateUnreadCount() {
+            const unreadCount = notifications.filter(n => !n.read).length;
+            document.getElementById('totalUnreadBadge').textContent = unreadCount;
+        }
+
+        function filterNotifications(filter) {
+            alert(`Filtering notifications: ${filter}`);
+        }
+
+        function sendTestSMS() {
+            alert('Test SMS sent successfully!');
+        }
+
+        function saveNotificationSettings() {
+            alert('Notification settings saved successfully!');
+        }
+
+        function resetToDefaults() {
+            if (confirm('Reset all settings to defaults?')) {
+                alert('Settings reset to defaults!');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderAllNotifications();
+            updateUnreadCount();
+        });
+    </script>
+</body>
+</html>

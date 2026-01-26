@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Dashboard - UoK VMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-bg: #0f172a;
+            --secondary-bg: #1e293b;
+            --card-bg: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-indigo: #6366f1;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary-bg) 0%, #1e293b 50%, #334155 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        .card-gradient {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .nav-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            color: #e2e8f0;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(55, 65, 81, 0.3);
+        }
+        
+        .nav-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+        
+        .btn-primary {
+            background: var(--accent-blue);
+            border: none;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+        
+        .btn-approve {
+            background: var(--accent-green);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-approve:hover {
+            background: #059669;
+        }
+        
+        .btn-reject {
+            background: var(--accent-red);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-reject:hover {
+            background: #dc2626;
+        }
+        
+        .sidebar {
+            background: var(--secondary-bg);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .status-pending { color: var(--accent-yellow); }
+        .status-approved { color: var(--accent-green); }
+        .status-rejected { color: var(--accent-red); }
+    </style>
+</head>
+<body>
+    <div class="flex h-screen">
+        <!-- Left Sidebar -->
+        <div class="w-80 fixed h-screen card-gradient border-r border-gray-600 overflow-y-auto">
+            <div class="p-6 border-b border-gray-600">
+                <h1 class="text-2xl font-bold text-white mb-2">Registrar Dashboard</h1>
+                <p class="text-sm text-gray-300">Executive Management Panel</p>
+            </div>
+            
+            <nav class="p-4 space-y-2 pb-24">
+                <div class="nav-item active p-4 cursor-pointer" onclick="showTab('overview')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-tachometer-alt text-lg"></i>
+                        <div>
+                            <div class="font-medium">Dashboard</div>
+                            <div class="text-xs text-gray-300">Executive overview</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-item p-4 cursor-pointer" onclick="window.location.href='vehicle-management.html'">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-car text-lg"></i>
+                        <div>
+                            <div class="font-medium">Vehicle Management</div>
+                            <div class="text-xs text-gray-300">Manage vehicle records</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="window.location.href='driver-management.html'">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-users-cog text-lg"></i>
+                        <div>
+                            <div class="font-medium">Driver Management</div>
+                            <div class="text-xs text-gray-300">Staff oversight</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="window.location.href='maintenance-management.html'">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-tools text-lg"></i>
+                        <div>
+                            <div class="font-medium">Maintenance</div>
+                            <div class="text-xs text-gray-300">Fleet maintenance</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="window.location.href='reports-analytics.html'">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-chart-line text-lg"></i>
+                        <div>
+                            <div class="font-medium">Executive Reports</div>
+                            <div class="text-xs text-gray-300">Strategic insights</div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Fixed Logout Button at Bottom -->
+        <div class="fixed bottom-0 left-0 w-80 p-4 bg-slate-800 border-t border-gray-600">
+            <button onclick="logout()" class="w-full p-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition duration-200">
+                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="ml-80 flex-1 p-8 overflow-y-auto">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">Good Morning, Dr. Gunawardane 👋</h1>
+                    <p class="text-gray-400">Welcome back to your executive management dashboard</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <input type="text" placeholder="Search university-wide..." 
+                               class="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 pr-10 text-sm focus:outline-none focus:border-blue-500">
+                        <svg class="w-4 h-4 absolute right-3 top-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <div class="relative">
+                        <button class="bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center">
+                            <span class="text-xs font-bold">4</span>
+                        </button>
+                    </div>
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full flex items-center justify-center">
+                        <span class="text-sm font-medium">RG</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Executive Approvals -->
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="bg-yellow-500 bg-opacity-20 p-3 rounded-lg">
+                            <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold">6</p>
+                            <p class="text-xs text-gray-400">↑ +2 from yesterday</p>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-medium text-gray-400 mb-1">Executive Approvals</h3>
+                    <p class="text-yellow-500 text-sm">⚠️ Long distance trips</p>
+                </div>
+
+                <!-- University Fleet -->
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="bg-indigo-500 bg-opacity-20 p-3 rounded-lg">
+                            <svg class="w-6 h-6 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-7 9 7M4 10h16v11H4V10z" />
+                            </svg>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold">24</p>
+                            <p class="text-xs text-gray-400">🏛️ University Fleet</p>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-medium text-gray-400 mb-1">Total Fleet</h3>
+                    <p class="text-indigo-500 text-sm">🚗 All vehicles</p>
+                </div>
+
+                <!-- Monthly Approvals -->
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="bg-green-500 bg-opacity-20 p-3 rounded-lg">
+                            <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold">89</p>
+                            <p class="text-xs text-gray-400">📈 +15 from last month</p>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-medium text-gray-400 mb-1">Monthly Decisions</h3>
+                    <p class="text-green-500 text-sm">✅ Executive level</p>
+                </div>
+
+                <!-- Total Budget -->
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="bg-blue-500 bg-opacity-20 p-3 rounded-lg">
+                            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                            </svg>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold">8.2M</p>
+                            <p class="text-xs text-gray-400">💰 LKR Annual Budget</p>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-medium text-gray-400 mb-1">Transportation Budget</h3>
+                    <p class="text-blue-500 text-sm">💼 Executive oversight</p>
+                </div>
+            </div>
+
+            <!-- Tab Content Sections -->
+            <div id="tab-content">
+                <!-- Overview Tab (Default) -->
+                <div id="overview-content" class="tab-content">
+                    <!-- Executive Approvals & Fleet Analytics -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Executive Approvals (>100km trips) -->
+                <div class="card-gradient p-6 rounded-xl">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold">🏛️ Executive Approvals Required</h2>
+                        <button class="btn-primary px-4 py-2 rounded-lg text-sm">View All</button>
+                    </div>
+                    <div class="space-y-4">
+                        <!-- Executive Approval Item 1 -->
+                        <div class="bg-gray-800 p-4 rounded-lg border border-gray-700">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-medium">International Research Conference</h3>
+                                    <p class="text-sm text-gray-400">Multiple Faculties • Distance: 320km</p>
+                                    <p class="text-xs text-gray-500 mt-1">From SAR: 30 mins ago</p>
+                                </div>
+                                <span class="status-pending text-xs px-2 py-1 bg-yellow-900 rounded-full">Registrar Decision</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm mb-4">
+                                <div>
+                                    <p class="text-gray-400">Event Dates</p>
+                                    <p>Oct 25-28, 2025</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400">Participants</p>
+                                    <p>45 Faculty Members</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400">Destination</p>
+                                    <p>Galle International Conference Center</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400">Fleet Required</p>
+                                    <p>2 Buses (4 days)</p>
+                                </div>
+                            </div>
+                            <div class="bg-indigo-900 p-2 rounded text-xs mb-3">
+                                <p>📏 <strong>Distance >100km:</strong> Requires executive-level approval • Estimated Cost: LKR 180,000</p>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="btn-approve px-4 py-2 rounded-lg text-sm flex-1">✅ Executive Approve</button>
+                                <button class="btn-reject px-4 py-2 rounded-lg text-sm flex-1">❌ Reject</button>
+                            </div>
+                        </div>
+
+                        <!-- Executive Approval Item 2 -->
+                        <div class="bg-gray-800 p-4 rounded-lg border border-gray-700">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-medium">University Collaboration Program</h3>
+                                    <p class="text-sm text-gray-400">Faculty of Science • Distance: 250km</p>
+                                    <p class="text-xs text-gray-500 mt-1">From SAR: 2 hours ago</p>
+                                </div>
+                                <span class="status-pending text-xs px-2 py-1 bg-yellow-900 rounded-full">Registrar Decision</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm mb-4">
+                                <div>
+                                    <p class="text-gray-400">Trip Dates</p>
+                                    <p>Oct 22-24, 2025</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400">Participants</p>
+                                    <p>25 Researchers</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400">Destination</p>
+                                    <p>Eastern University, Batticaloa</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400">Vehicle Required</p>
+                                    <p>1 Bus (3 days)</p>
+                                </div>
+                            </div>
+                            <div class="bg-indigo-900 p-2 rounded text-xs mb-3">
+                                <p>📏 <strong>Distance >100km:</strong> Multi-day research collaboration • Estimated Cost: LKR 125,000</p>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="btn-approve px-4 py-2 rounded-lg text-sm flex-1">✅ Executive Approve</button>
+                                <button class="btn-reject px-4 py-2 rounded-lg text-sm flex-1">❌ Reject</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fleet Analytics -->
+                <div class="card-gradient p-6 rounded-xl">
+                    <h2 class="text-xl font-bold mb-6">📊 Fleet Performance Analytics</h2>
+                    
+                    <!-- Budget Overview -->
+                    <div class="mb-6">
+                        <h3 class="font-medium mb-4">Monthly Budget Analysis</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                                <div>
+                                    <p class="text-sm font-medium">Fuel Expenses</p>
+                                    <p class="text-xs text-gray-400">Oct 2025</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-lg font-bold text-red-400">LKR 2,45,000</p>
+                                    <p class="text-xs text-gray-400">↑ 8% from Sept</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                                <div>
+                                    <p class="text-sm font-medium">Maintenance</p>
+                                    <p class="text-xs text-gray-400">Oct 2025</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-lg font-bold text-yellow-400">LKR 95,000</p>
+                                    <p class="text-xs text-gray-400">↓ 12% from Sept</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                                <div>
+                                    <p class="text-sm font-medium">Driver Allowances</p>
+                                    <p class="text-xs text-gray-400">Oct 2025</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-lg font-bold text-blue-400">LKR 180,000</p>
+                                    <p class="text-xs text-gray-400">→ Same as Sept</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fleet Utilization -->
+                    <div>
+                        <h3 class="font-medium mb-4">Fleet Utilization Rate</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                                    <span class="text-sm">High Usage Vehicles</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-24 bg-gray-700 rounded-full h-2 mr-2">
+                                        <div class="bg-green-500 h-2 rounded-full" style="width: 92%"></div>
+                                    </div>
+                                    <span class="text-sm text-gray-400">92%</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
+                                    <span class="text-sm">Medium Usage</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-24 bg-gray-700 rounded-full h-2 mr-2">
+                                        <div class="bg-blue-500 h-2 rounded-full" style="width: 67%"></div>
+                                    </div>
+                                    <span class="text-sm text-gray-400">67%</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-yellow-500 rounded-full mr-2"></div>
+                                    <span class="text-sm">Low Usage</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-24 bg-gray-700 rounded-full h-2 mr-2">
+                                        <div class="bg-yellow-500 h-2 rounded-full" style="width: 34%"></div>
+                                    </div>
+                                    <span class="text-sm text-gray-400">34%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Executive Overview & Strategic Insights -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Recent Executive Decisions -->
+                <div class="card-gradient p-6 rounded-xl">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold">📋 Recent Executive Decisions</h2>
+                        <select class="bg-gray-800 border border-gray-700 rounded px-3 py-1 text-sm">
+                            <option>Last 7 days</option>
+                            <option>Last 30 days</option>
+                            <option>Last 3 months</option>
+                        </select>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-3 p-3 bg-green-900 bg-opacity-30 rounded-lg">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium">Approved Science Faculty Conference</p>
+                                <p class="text-xs text-gray-400">2 days ago • LKR 150,000 • 4-day trip to Kandy</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 bg-green-900 bg-opacity-30 rounded-lg">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium">Approved International Collaboration</p>
+                                <p class="text-xs text-gray-400">3 days ago • LKR 89,000 • Research trip to Jaffna</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 bg-red-900 bg-opacity-30 rounded-lg">
+                            <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium">Rejected Excessive Budget Request</p>
+                                <p class="text-xs text-gray-400">5 days ago • LKR 400,000 • International conference</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 bg-blue-900 bg-opacity-30 rounded-lg">
+                            <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium">Modified Humanities Department Trip</p>
+                                <p class="text-xs text-gray-400">1 week ago • Reduced from 5 days to 3 days</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategic Insights -->
+                <div class="card-gradient p-6 rounded-xl">
+                    <h2 class="text-xl font-bold mb-6">💡 Strategic Insights</h2>
+                    
+                    <!-- Key Metrics -->
+                    <div class="mb-6">
+                        <h3 class="font-medium mb-4">University Transportation KPIs</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="text-center p-3 bg-gray-800 rounded-lg">
+                                <p class="text-2xl font-bold text-green-400">94%</p>
+                                <p class="text-xs text-gray-400">Approval Rate</p>
+                            </div>
+                            <div class="text-center p-3 bg-gray-800 rounded-lg">
+                                <p class="text-2xl font-bold text-blue-400">1.2h</p>
+                                <p class="text-xs text-gray-400">Avg Decision Time</p>
+                            </div>
+                            <div class="text-center p-3 bg-gray-800 rounded-lg">
+                                <p class="text-2xl font-bold text-indigo-400">78%</p>
+                                <p class="text-xs text-gray-400">Fleet Efficiency</p>
+                            </div>
+                            <div class="text-center p-3 bg-gray-800 rounded-lg">
+                                <p class="text-2xl font-bold text-orange-400">LKR 3.2M</p>
+                                <p class="text-xs text-gray-400">Monthly Budget</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations -->
+                    <div>
+                        <h3 class="font-medium mb-4">Executive Recommendations</h3>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-blue-900 bg-opacity-30 rounded-lg">
+                                <p class="text-sm font-medium text-blue-400">💰 Budget Optimization</p>
+                                <p class="text-xs text-gray-400 mt-1">Consider fuel-efficient vehicles for long trips</p>
+                            </div>
+                            <div class="p-3 bg-green-900 bg-opacity-30 rounded-lg">
+                                <p class="text-sm font-medium text-green-400">📈 Fleet Expansion</p>
+                                <p class="text-xs text-gray-400 mt-1">High utilization suggests need for 2 more vehicles</p>
+                            </div>
+                            <div class="p-3 bg-yellow-900 bg-opacity-30 rounded-lg">
+                                <p class="text-sm font-medium text-yellow-400">🔧 Maintenance Schedule</p>
+                                <p class="text-xs text-gray-400 mt-1">Preventive maintenance could reduce costs by 15%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                </div>
+
+                <!-- Fleet Tab -->
+                <div id="fleet-content" class="tab-content hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Vehicle Status Overview -->
+                        <div class="lg:col-span-2">
+                            <div class="card-gradient p-6 rounded-xl">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h2 class="text-xl font-bold">🚗 University Fleet Status</h2>
+                                    <button onclick="addNewVehicle()" class="btn-primary px-4 py-2 rounded-lg text-sm">Add Vehicle</button>
+                                </div>
+                                <div class="space-y-4" id="fleetList">
+                                    <!-- Vehicle list will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Fleet Statistics -->
+                        <div class="space-y-6">
+                            <div class="card-gradient p-6 rounded-xl">
+                                <h3 class="text-lg font-semibold mb-4">Fleet Overview</h3>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Total Vehicles</span>
+                                        <span class="font-bold">24</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Available</span>
+                                        <span class="text-green-400 font-bold">18</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">In Use</span>
+                                        <span class="text-blue-400 font-bold">4</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Maintenance</span>
+                                        <span class="text-yellow-400 font-bold">2</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Drivers Tab -->
+                <div id="drivers-content" class="tab-content hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Driver List -->
+                        <div class="lg:col-span-2">
+                            <div class="card-gradient p-6 rounded-xl">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h2 class="text-xl font-bold">👥 Driver Management</h2>
+                                    <button onclick="addNewDriver()" class="btn-primary px-4 py-2 rounded-lg text-sm">Add Driver</button>
+                                </div>
+                                <div class="space-y-4" id="driverList">
+                                    <!-- Driver list will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Driver Statistics -->
+                        <div class="space-y-6">
+                            <div class="card-gradient p-6 rounded-xl">
+                                <h3 class="text-lg font-semibold mb-4">Driver Stats</h3>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Total Drivers</span>
+                                        <span class="font-bold">15</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Active Today</span>
+                                        <span class="text-green-400 font-bold">12</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">On Leave</span>
+                                        <span class="text-yellow-400 font-bold">2</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Off Duty</span>
+                                        <span class="text-gray-500 font-bold">1</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Long Distance Tab -->
+                <div id="longdistance-content" class="tab-content hidden">
+                    <div class="card-gradient p-6 rounded-xl">
+                        <h2 class="text-xl font-bold mb-6">🛣️ Long Distance Trip Management</h2>
+                        <div class="mb-6">
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <div class="bg-gray-800 p-4 rounded-lg">
+                                    <p class="text-gray-400 text-sm">Pending Approval</p>
+                                    <p class="text-2xl font-bold text-yellow-500">6</p>
+                                </div>
+                                <div class="bg-gray-800 p-4 rounded-lg">
+                                    <p class="text-gray-400 text-sm">Approved This Month</p>
+                                    <p class="text-2xl font-bold text-green-500">23</p>
+                                </div>
+                                <div class="bg-gray-800 p-4 rounded-lg">
+                                    <p class="text-gray-400 text-sm">Total Distance</p>
+                                    <p class="text-2xl font-bold text-blue-500">5,240km</p>
+                                </div>
+                                <div class="bg-gray-800 p-4 rounded-lg">
+                                    <p class="text-gray-400 text-sm">Fuel Cost</p>
+                                    <p class="text-2xl font-bold text-red-400">LKR 485K</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-4" id="longDistanceList">
+                            <!-- Long distance trips will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Maintenance Tab -->
+                <div id="maintenance-content" class="tab-content hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Maintenance Schedule -->
+                        <div class="card-gradient p-6 rounded-xl">
+                            <div class="flex justify-between items-center mb-6">
+                                <h2 class="text-xl font-bold">🔧 Maintenance Schedule</h2>
+                                <button onclick="scheduleService()" class="btn-primary px-4 py-2 rounded-lg text-sm">Schedule Service</button>
+                            </div>
+                            <div class="space-y-4" id="maintenanceSchedule">
+                                <!-- Maintenance items will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <!-- Maintenance Costs -->
+                        <div class="card-gradient p-6 rounded-xl">
+                            <h2 class="text-xl font-bold mb-6">💰 Maintenance Costs</h2>
+                            <div class="space-y-4">
+                                <div class="bg-gray-800 p-4 rounded-lg">
+                                    <p class="text-gray-400 text-sm">This Month</p>
+                                    <p class="text-xl font-bold text-yellow-400">LKR 95,000</p>
+                                    <p class="text-xs text-gray-500">↓ 12% from last month</p>
+                                </div>
+                                <div class="bg-gray-800 p-4 rounded-lg">
+                                    <p class="text-gray-400 text-sm">Annual Budget</p>
+                                    <p class="text-xl font-bold text-blue-400">LKR 1.2M</p>
+                                    <p class="text-xs text-gray-500">68% utilized</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Tab -->
+                <div id="reports-content" class="tab-content hidden">
+                    <div class="space-y-6">
+                        <!-- Report Generation -->
+                        <div class="card-gradient p-6 rounded-xl">
+                            <h2 class="text-xl font-bold mb-6">📊 Generate Reports</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <button onclick="generateReport('usage')" class="p-4 bg-blue-600 hover:bg-blue-700 rounded-lg text-left transition">
+                                    <h3 class="font-medium mb-2">Vehicle Usage Report</h3>
+                                    <p class="text-sm text-gray-300">Detailed usage statistics and efficiency metrics</p>
+                                </button>
+                                <button onclick="generateReport('financial')" class="p-4 bg-green-600 hover:bg-green-700 rounded-lg text-left transition">
+                                    <h3 class="font-medium mb-2">Financial Report</h3>
+                                    <p class="text-sm text-gray-300">Cost analysis and budget utilization</p>
+                                </button>
+                                <button onclick="generateReport('maintenance')" class="p-4 bg-yellow-600 hover:bg-yellow-700 rounded-lg text-left transition">
+                                    <h3 class="font-medium mb-2">Maintenance Report</h3>
+                                    <p class="text-sm text-gray-300">Service history and upcoming schedules</p>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Recent Reports -->
+                        <div class="card-gradient p-6 rounded-xl">
+                            <h2 class="text-xl font-bold mb-6">📋 Recent Reports</h2>
+                            <div class="space-y-4" id="recentReports">
+                                <!-- Recent reports will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Session validation
+        window.addEventListener('load', function() {
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            const userRole = sessionStorage.getItem('userRole');
+            
+            if (!isLoggedIn || isLoggedIn !== 'true') {
+                alert('Please log in to access the dashboard.');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            if (userRole !== 'registrar') {
+                alert('Access denied. Registrar privileges required.');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            const userName = sessionStorage.getItem('userName');
+            if (userName) {
+                const userNameElements = document.querySelectorAll('.text-sm.text-gray-400');
+                userNameElements.forEach(el => {
+                    if (el.textContent.includes('Registrar')) {
+                        el.textContent = userName;
+                    }
+                });
+            }
+        });
+
+        function logout() {
+            sessionStorage.clear();
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        // Tab Navigation System
+        function showTab(tabId) {
+            // Hide all tab content
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Remove active class from all nav items
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('[data-tab]');
+            tabs.forEach(tab => {
+                tab.classList.remove('bg-blue-600', 'text-white');
+                tab.classList.add('bg-gray-700', 'text-gray-300', 'hover:bg-gray-600');
+            });
+
+            // Show selected tab content
+            const selectedContent = document.getElementById(tabId + '-content');
+            if (selectedContent) {
+                selectedContent.classList.remove('hidden');
+            }
+
+            // Add active class to selected tab
+            const selectedTab = document.querySelector(`[data-tab="${tabId}"]`);
+            if (selectedTab) {
+                selectedTab.classList.remove('bg-gray-700', 'text-gray-300', 'hover:bg-gray-600');
+                selectedTab.classList.add('bg-blue-600', 'text-white');
+            }
+        }
+
+        // Executive Approval Functions
+        function approveRequest(requestId) {
+            showModal('approve', requestId);
+        }
+
+        function rejectRequest(requestId) {
+            showModal('reject', requestId);
+        }
+
+        function showModal(action, requestId) {
+            const modalTitle = action === 'approve' ? 'Approve Request' : 'Reject Request';
+            const modalContent = `
+                <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div class="bg-slate-800 p-6 rounded-xl max-w-md w-full mx-4">
+                        <h3 class="text-xl font-bold mb-4">${modalTitle} #${requestId}</h3>
+                        <textarea placeholder="Add comments..." class="w-full p-3 bg-gray-700 rounded-lg text-white mb-4" rows="3"></textarea>
+                        <div class="flex gap-3">
+                            <button onclick="closeModal(); processRequest('${action}', '${requestId}')" 
+                                    class="flex-1 px-4 py-2 ${action === 'approve' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'} rounded-lg">
+                                Confirm ${action === 'approve' ? 'Approval' : 'Rejection'}
+                            </button>
+                            <button onclick="closeModal()" class="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalContent);
+        }
+
+        function closeModal() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) modal.remove();
+        }
+
+        function processRequest(action, requestId) {
+            // Simulate processing
+            setTimeout(() => {
+                alert(`Request #${requestId} has been ${action}d successfully!`);
+                loadPendingRequests(); // Refresh the list
+            }, 500);
+        }
+
+        // Fleet Management Functions
+        function addNewVehicle() {
+            const modalContent = `
+                <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div class="bg-slate-800 p-6 rounded-xl max-w-lg w-full mx-4 max-h-96 overflow-y-auto">
+                        <h3 class="text-xl font-bold mb-4">Add New Vehicle</h3>
+                        <div class="space-y-4">
+                            <input type="text" placeholder="Vehicle Number" class="w-full p-3 bg-gray-700 rounded-lg text-white">
+                            <input type="text" placeholder="Make & Model" class="w-full p-3 bg-gray-700 rounded-lg text-white">
+                            <input type="number" placeholder="Year" class="w-full p-3 bg-gray-700 rounded-lg text-white">
+                            <select class="w-full p-3 bg-gray-700 rounded-lg text-white">
+                                <option>Select Vehicle Type</option>
+                                <option>Car</option>
+                                <option>Van</option>
+                                <option>Bus</option>
+                                <option>Truck</option>
+                            </select>
+                        </div>
+                        <div class="flex gap-3 mt-6">
+                            <button onclick="closeModal(); saveVehicle()" class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg">
+                                Add Vehicle
+                            </button>
+                            <button onclick="closeModal()" class="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalContent);
+        }
+
+        function saveVehicle() {
+            alert('Vehicle added successfully!');
+            loadFleetData();
+        }
+
+        // Driver Management Functions
+        function addNewDriver() {
+            const modalContent = `
+                <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div class="bg-slate-800 p-6 rounded-xl max-w-lg w-full mx-4 max-h-96 overflow-y-auto">
+                        <h3 class="text-xl font-bold mb-4">Add New Driver</h3>
+                        <div class="space-y-4">
+                            <input type="text" placeholder="Full Name" class="w-full p-3 bg-gray-700 rounded-lg text-white">
+                            <input type="text" placeholder="License Number" class="w-full p-3 bg-gray-700 rounded-lg text-white">
+                            <input type="email" placeholder="Email Address" class="w-full p-3 bg-gray-700 rounded-lg text-white">
+                            <input type="tel" placeholder="Phone Number" class="w-full p-3 bg-gray-700 rounded-lg text-white">
+                            <input type="date" placeholder="License Expiry" class="w-full p-3 bg-gray-700 rounded-lg text-white">
+                        </div>
+                        <div class="flex gap-3 mt-6">
+                            <button onclick="closeModal(); saveDriver()" class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg">
+                                Add Driver
+                            </button>
+                            <button onclick="closeModal()" class="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalContent);
+        }
+
+        function saveDriver() {
+            alert('Driver added successfully!');
+            loadDriverData();
+        }
+
+        // Maintenance Functions
+        function scheduleService() {
+            const modalContent = `
+                <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div class="bg-slate-800 p-6 rounded-xl max-w-md w-full mx-4">
+                        <h3 class="text-xl font-bold mb-4">Schedule Service</h3>
+                        <div class="space-y-4">
+                            <select class="w-full p-3 bg-gray-700 rounded-lg text-white">
+                                <option>Select Vehicle</option>
+                                <option>CAR-001 - Toyota Corolla</option>
+                                <option>VAN-002 - Toyota Hiace</option>
+                                <option>BUS-003 - Mitsubishi Rosa</option>
+                            </select>
+                            <select class="w-full p-3 bg-gray-700 rounded-lg text-white">
+                                <option>Service Type</option>
+                                <option>Regular Service</option>
+                                <option>Oil Change</option>
+                                <option>Tire Replacement</option>
+                                <option>Engine Repair</option>
+                            </select>
+                            <input type="date" class="w-full p-3 bg-gray-700 rounded-lg text-white">
+                        </div>
+                        <div class="flex gap-3 mt-6">
+                            <button onclick="closeModal(); scheduleMaintenanceService()" class="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 rounded-lg">
+                                Schedule
+                            </button>
+                            <button onclick="closeModal()" class="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalContent);
+        }
+
+        function scheduleMaintenanceService() {
+            alert('Service scheduled successfully!');
+            loadMaintenanceData();
+        }
+
+        // Report Generation Functions
+        function generateReport(type) {
+            const reportTypes = {
+                'usage': 'Vehicle Usage Report',
+                'financial': 'Financial Analysis Report',
+                'maintenance': 'Maintenance Summary Report'
+            };
+            
+            alert(`Generating ${reportTypes[type]}... This will be available for download in a few moments.`);
+            setTimeout(() => {
+                alert(`${reportTypes[type]} has been generated and saved to your downloads folder.`);
+            }, 2000);
+        }
+
+        // Data Loading Functions
+        function loadPendingRequests() {
+            const requestsContainer = document.getElementById('pendingRequests');
+            if (!requestsContainer) return;
+
+            const sampleRequests = [
+                {
+                    id: 'REQ-2024-001',
+                    department: 'Engineering Faculty',
+                    purpose: 'Student Field Trip - Mahaweli Project Site',
+                    date: '2024-01-15',
+                    time: '08:00 AM',
+                    passengers: 45,
+                    distance: '120 km',
+                    duration: '1 day',
+                    priority: 'High',
+                    submittedBy: 'Prof. Kamal Perera'
+                },
+                {
+                    id: 'REQ-2024-002',
+                    department: 'Medical Faculty',
+                    purpose: 'Hospital Visit - Teaching Hospital Kandy',
+                    date: '2024-01-16',
+                    time: '09:30 AM',
+                    passengers: 25,
+                    distance: '45 km',
+                    duration: '4 hours',
+                    priority: 'Medium',
+                    submittedBy: 'Dr. Nimal Silva'
+                },
+                {
+                    id: 'REQ-2024-003',
+                    department: 'Agriculture Faculty',
+                    purpose: 'Research Site Visit - Peradeniya Botanical Garden',
+                    date: '2024-01-18',
+                    time: '07:00 AM',
+                    passengers: 30,
+                    distance: '15 km',
+                    duration: '6 hours',
+                    priority: 'Medium',
+                    submittedBy: 'Prof. Sunila Jayawardena'
+                }
+            ];
+
+            requestsContainer.innerHTML = sampleRequests.map(request => `
+                <div class="bg-gray-800 p-4 rounded-lg border-l-4 border-yellow-500">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="font-semibold text-yellow-400">${request.id}</h3>
+                            <p class="text-sm text-gray-400">${request.department}</p>
+                        </div>
+                        <span class="px-2 py-1 bg-yellow-600 text-yellow-100 rounded text-xs">${request.priority}</span>
+                    </div>
+                    <p class="text-white mb-3">${request.purpose}</p>
+                    <div class="grid grid-cols-2 gap-2 text-sm text-gray-400 mb-4">
+                        <div>📅 ${request.date} at ${request.time}</div>
+                        <div>👥 ${request.passengers} passengers</div>
+                        <div>📍 ${request.distance}</div>
+                        <div>⏱️ ${request.duration}</div>
+                    </div>
+                    <div class="text-sm text-gray-400 mb-4">
+                        <strong>Submitted by:</strong> ${request.submittedBy}
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="approveRequest('${request.id}')" 
+                                class="flex-1 px-3 py-2 bg-green-600 hover:bg-green-700 rounded text-sm">
+                            ✓ Approve
+                        </button>
+                        <button onclick="rejectRequest('${request.id}')" 
+                                class="flex-1 px-3 py-2 bg-red-600 hover:bg-red-700 rounded text-sm">
+                            ✗ Reject
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadFleetData() {
+            const fleetContainer = document.getElementById('fleetList');
+            if (!fleetContainer) return;
+
+            const sampleFleet = [
+                { id: 'CAR-001', model: 'Toyota Corolla 2020', status: 'available', mileage: '45,230 km', nextService: '2024-02-15' },
+                { id: 'VAN-002', model: 'Toyota Hiace 2019', status: 'in-use', mileage: '67,890 km', nextService: '2024-01-28' },
+                { id: 'BUS-003', model: 'Mitsubishi Rosa 2021', status: 'available', mileage: '23,450 km', nextService: '2024-03-10' },
+                { id: 'VAN-004', model: 'Nissan Caravan 2018', status: 'maintenance', mileage: '89,230 km', nextService: 'In Progress' }
+            ];
+
+            fleetContainer.innerHTML = sampleFleet.map(vehicle => {
+                const statusColors = {
+                    'available': 'text-green-400 bg-green-900',
+                    'in-use': 'text-blue-400 bg-blue-900',
+                    'maintenance': 'text-yellow-400 bg-yellow-900'
+                };
+                return `
+                    <div class="bg-gray-800 p-4 rounded-lg">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h3 class="font-semibold">${vehicle.id}</h3>
+                                <p class="text-sm text-gray-400">${vehicle.model}</p>
+                            </div>
+                            <span class="px-2 py-1 rounded text-xs ${statusColors[vehicle.status]}">${vehicle.status}</span>
+                        </div>
+                        <div class="text-sm text-gray-400">
+                            <div>📊 ${vehicle.mileage}</div>
+                            <div>🔧 Next Service: ${vehicle.nextService}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadDriverData() {
+            const driverContainer = document.getElementById('driverList');
+            if (!driverContainer) return;
+
+            const sampleDrivers = [
+                { name: 'Sunil Bandara', license: 'B-7854321', status: 'active', rating: '4.8', trips: 234 },
+                { name: 'Kamal Fernando', license: 'B-9876543', status: 'active', rating: '4.9', trips: 187 },
+                { name: 'Nimal Perera', license: 'B-5432167', status: 'on-leave', rating: '4.7', trips: 156 },
+                { name: 'Gamini Silva', license: 'B-8765432', status: 'active', rating: '4.6', trips: 298 }
+            ];
+
+            driverContainer.innerHTML = sampleDrivers.map(driver => {
+                const statusColors = {
+                    'active': 'text-green-400 bg-green-900',
+                    'on-leave': 'text-yellow-400 bg-yellow-900',
+                    'off-duty': 'text-gray-400 bg-gray-700'
+                };
+                return `
+                    <div class="bg-gray-800 p-4 rounded-lg">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h3 class="font-semibold">${driver.name}</h3>
+                                <p class="text-sm text-gray-400">License: ${driver.license}</p>
+                            </div>
+                            <span class="px-2 py-1 rounded text-xs ${statusColors[driver.status]}">${driver.status}</span>
+                        </div>
+                        <div class="text-sm text-gray-400">
+                            <div>⭐ Rating: ${driver.rating}/5.0</div>
+                            <div>🚗 Trips: ${driver.trips}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadMaintenanceData() {
+            const maintenanceContainer = document.getElementById('maintenanceSchedule');
+            if (!maintenanceContainer) return;
+
+            const sampleMaintenance = [
+                { vehicle: 'CAR-001', service: 'Regular Service', date: '2024-01-20', status: 'scheduled' },
+                { vehicle: 'VAN-002', service: 'Oil Change', date: '2024-01-22', status: 'overdue' },
+                { vehicle: 'BUS-003', service: 'Tire Replacement', date: '2024-01-25', status: 'scheduled' },
+                { vehicle: 'VAN-004', service: 'Engine Repair', date: '2024-01-18', status: 'in-progress' }
+            ];
+
+            maintenanceContainer.innerHTML = sampleMaintenance.map(item => {
+                const statusColors = {
+                    'scheduled': 'text-blue-400 bg-blue-900',
+                    'overdue': 'text-red-400 bg-red-900',
+                    'in-progress': 'text-yellow-400 bg-yellow-900'
+                };
+                return `
+                    <div class="bg-gray-800 p-4 rounded-lg">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h3 class="font-semibold">${item.vehicle}</h3>
+                                <p class="text-sm text-gray-400">${item.service}</p>
+                            </div>
+                            <span class="px-2 py-1 rounded text-xs ${statusColors[item.status]}">${item.status}</span>
+                        </div>
+                        <div class="text-sm text-gray-400">📅 ${item.date}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Initialize Dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show overview tab by default
+            showTab('overview');
+            
+            // Load initial data
+            loadPendingRequests();
+            loadFleetData();
+            loadDriverData();
+            loadMaintenanceData();
+        });
+    </script>
+</body>
+</html>

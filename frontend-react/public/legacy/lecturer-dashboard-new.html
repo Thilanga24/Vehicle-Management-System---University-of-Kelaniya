@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard - UoK VMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-bg: #0f172a;
+            --secondary-bg: #1e293b;
+            --card-bg: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-indigo: #6366f1;
+        }
+        
+        body {
+            background: var(--primary-bg);
+            color: var(--text-primary);
+        }
+        
+        .card-gradient {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .nav-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            color: #e2e8f0;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(55, 65, 81, 0.3);
+        }
+        
+        .nav-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+        
+        .btn-primary {
+            background: var(--accent-blue);
+            border: none;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+        
+        .sidebar {
+            background: var(--secondary-bg);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .status-pending { color: var(--accent-yellow); }
+        .status-approved { color: var(--accent-green); }
+        .status-rejected { color: var(--accent-red); }
+    </style>
+</head>
+<body class="overflow-hidden">
+    <div class="flex h-screen">
+        <!-- Left Sidebar -->
+        <div class="w-80 fixed h-screen card-gradient border-r border-gray-600 overflow-y-auto">
+            <div class="p-6 border-b border-gray-600">
+                <h1 class="text-2xl font-bold text-white mb-2">Staff Dashboard</h1>
+                <p class="text-sm text-gray-300">Vehicle Management Panel</p>
+            </div>
+            
+            <nav class="p-4 space-y-2 pb-24">
+                <div class="nav-item active p-4 cursor-pointer" onclick="showSection('dashboard')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-tachometer-alt text-lg"></i>
+                        <div>
+                            <div class="font-medium">Dashboard</div>
+                            <div class="text-xs text-gray-300">Overview & analytics</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('new-request')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-plus-circle text-lg"></i>
+                        <div>
+                            <div class="font-medium">New Request</div>
+                            <div class="text-xs text-gray-300">Quick vehicle booking</div>
+                        </div>
+                        <span class="ml-auto bg-blue-600 text-xs px-2 py-1 rounded-full">Quick</span>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('emergency-request')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-exclamation-triangle text-lg"></i>
+                        <div>
+                            <div class="font-medium">Emergency Request</div>
+                            <div class="text-xs text-gray-300">Urgent bookings</div>
+                        </div>
+                        <span class="ml-auto bg-red-600 text-xs px-2 py-1 rounded-full">Urgent</span>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('my-reservations')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-list-alt text-lg"></i>
+                        <div>
+                            <div class="font-medium">My Reservations</div>
+                            <div class="text-xs text-gray-300">Current bookings</div>
+                        </div>
+                        <span class="ml-auto bg-yellow-600 text-xs px-2 py-1 rounded-full">3</span>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('pending-approvals')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-clock text-lg"></i>
+                        <div>
+                            <div class="font-medium">Pending Approvals</div>
+                            <div class="text-xs text-gray-300">Awaiting approval</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('travel-history')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-history text-lg"></i>
+                        <div>
+                            <div class="font-medium">Travel History</div>
+                            <div class="text-xs text-gray-300">Past bookings</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('vehicle-availability')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-car text-lg"></i>
+                        <div>
+                            <div class="font-medium">Vehicle Availability</div>
+                            <div class="text-xs text-gray-300">Available vehicles</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('department-vehicles')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-building text-lg"></i>
+                        <div>
+                            <div class="font-medium">Department Fleet</div>
+                            <div class="text-xs text-gray-300">Department vehicles</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('travel-reports')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-chart-bar text-lg"></i>
+                        <div>
+                            <div class="font-medium">Travel Reports</div>
+                            <div class="text-xs text-gray-300">Usage analytics</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-item p-4 cursor-pointer" onclick="showSection('profile')">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-user text-lg"></i>
+                        <div>
+                            <div class="font-medium">My Profile</div>
+                            <div class="text-xs text-gray-300">Account settings</div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Fixed Logout Button at Bottom -->
+        <div class="fixed bottom-0 left-0 w-80 p-4 bg-slate-800 border-t border-gray-600">
+            <button onclick="logout()" class="w-full p-3 bg-gray-700 hover:bg-gray-600 rounded-lg transition duration-200">
+                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="ml-80 flex-1 h-screen overflow-y-auto p-8">
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-white mb-2">Welcome, Dr. John Doe</h1>
+                <p class="text-gray-300">Department of Computer Science</p>
+            </div>
+
+            <!-- Real-Time Vehicle Availability -->
+            <div class="card-gradient p-6 rounded-xl mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="text-xl font-semibold text-white">🚗 Real-Time Vehicle Availability</h3>
+                        <p class="text-sm text-gray-400 mt-1">Current status of all university vehicles</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <span class="text-xs text-gray-400">Last updated: <span id="lastUpdated">Just now</span></span>
+                        <button onclick="refreshAvailability()" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-white text-sm flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="flex space-x-2 mb-4">
+                    <button onclick="filterVehicles('all')" id="filter-all" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium">
+                        All Vehicles
+                    </button>
+                    <button onclick="filterVehicles('available')" id="filter-available" class="px-4 py-2 bg-gray-700 text-gray-300 hover:bg-gray-600 rounded-lg text-sm font-medium">
+                        Available Only
+                    </button>
+                    <button onclick="filterVehicles('booked')" id="filter-booked" class="px-4 py-2 bg-gray-700 text-gray-300 hover:bg-gray-600 rounded-lg text-sm font-medium">
+                        Booked
+                    </button>
+                    <button onclick="filterVehicles('maintenance')" id="filter-maintenance" class="px-4 py-2 bg-gray-700 text-gray-300 hover:bg-gray-600 rounded-lg text-sm font-medium">
+                        Maintenance
+                    </button>
+                </div>
+
+                <!-- Vehicle Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Available Car -->
+                    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-green-500 vehicle-card" data-status="available">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-2">
+                                <svg class="w-6 h-6 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+                                    <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z"/>
+                                </svg>
+                                <div>
+                                    <h4 class="font-semibold text-white">CAR-001</h4>
+                                    <p class="text-xs text-gray-400">Toyota Corolla</p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-1 bg-green-600 text-green-100 rounded text-xs font-medium">Available</span>
+                        </div>
+                        <div class="space-y-1 text-sm text-gray-300">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Type:</span>
+                                <span>Sedan</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Capacity:</span>
+                                <span>4 Passengers</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Fuel:</span>
+                                <span class="text-green-400">85%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Last Service:</span>
+                                <span>Dec 15, 2023</span>
+                            </div>
+                        </div>
+                        <button onclick="bookVehicle('CAR-001')" class="w-full mt-3 px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded text-sm font-medium">
+                            Book Now
+                        </button>
+                    </div>
+
+                    <!-- Available Van -->
+                    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-green-500 vehicle-card" data-status="available">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-2">
+                                <svg class="w-6 h-6 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+                                    <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z"/>
+                                </svg>
+                                <div>
+                                    <h4 class="font-semibold text-white">VAN-002</h4>
+                                    <p class="text-xs text-gray-400">Toyota Hiace</p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-1 bg-green-600 text-green-100 rounded text-xs font-medium">Available</span>
+                        </div>
+                        <div class="space-y-1 text-sm text-gray-300">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Type:</span>
+                                <span>Van</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Capacity:</span>
+                                <span>12 Passengers</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Fuel:</span>
+                                <span class="text-yellow-400">60%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Last Service:</span>
+                                <span>Jan 5, 2024</span>
+                            </div>
+                        </div>
+                        <button onclick="bookVehicle('VAN-002')" class="w-full mt-3 px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded text-sm font-medium">
+                            Book Now
+                        </button>
+                    </div>
+
+                    <!-- Booked Bus -->
+                    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-red-500 vehicle-card" data-status="booked">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-2">
+                                <svg class="w-6 h-6 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+                                    <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z"/>
+                                </svg>
+                                <div>
+                                    <h4 class="font-semibold text-white">BUS-003</h4>
+                                    <p class="text-xs text-gray-400">Mitsubishi Rosa</p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-1 bg-red-600 text-red-100 rounded text-xs font-medium">Booked</span>
+                        </div>
+                        <div class="space-y-1 text-sm text-gray-300">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Type:</span>
+                                <span>Bus</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Capacity:</span>
+                                <span>30 Passengers</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Booked By:</span>
+                                <span>Prof. Silva</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Return Date:</span>
+                                <span>Jan 22, 2024</span>
+                            </div>
+                        </div>
+                        <button disabled class="w-full mt-3 px-3 py-2 bg-gray-700 text-gray-400 rounded text-sm font-medium cursor-not-allowed">
+                            Not Available
+                        </button>
+                    </div>
+
+                    <!-- Maintenance Car -->
+                    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-yellow-500 vehicle-card" data-status="maintenance">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-2">
+                                <svg class="w-6 h-6 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+                                    <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z"/>
+                                </svg>
+                                <div>
+                                    <h4 class="font-semibold text-white">CAR-004</h4>
+                                    <p class="text-xs text-gray-400">Honda Civic</p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-1 bg-yellow-600 text-yellow-100 rounded text-xs font-medium">Maintenance</span>
+                        </div>
+                        <div class="space-y-1 text-sm text-gray-300">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Type:</span>
+                                <span>Sedan</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Capacity:</span>
+                                <span>4 Passengers</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Issue:</span>
+                                <span>Routine Service</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Available:</span>
+                                <span>Jan 25, 2024</span>
+                            </div>
+                        </div>
+                        <button disabled class="w-full mt-3 px-3 py-2 bg-gray-700 text-gray-400 rounded text-sm font-medium cursor-not-allowed">
+                            Under Maintenance
+                        </button>
+                    </div>
+
+                    <!-- Available Car 2 -->
+                    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-green-500 vehicle-card" data-status="available">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-2">
+                                <svg class="w-6 h-6 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+                                    <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z"/>
+                                </svg>
+                                <div>
+                                    <h4 class="font-semibold text-white">CAR-005</h4>
+                                    <p class="text-xs text-gray-400">Nissan Sunny</p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-1 bg-green-600 text-green-100 rounded text-xs font-medium">Available</span>
+                        </div>
+                        <div class="space-y-1 text-sm text-gray-300">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Type:</span>
+                                <span>Sedan</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Capacity:</span>
+                                <span>4 Passengers</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Fuel:</span>
+                                <span class="text-green-400">90%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Last Service:</span>
+                                <span>Jan 10, 2024</span>
+                            </div>
+                        </div>
+                        <button onclick="bookVehicle('CAR-005')" class="w-full mt-3 px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded text-sm font-medium">
+                            Book Now
+                        </button>
+                    </div>
+
+                    <!-- Booked Van -->
+                    <div class="bg-gray-800 rounded-lg p-4 border-l-4 border-red-500 vehicle-card" data-status="booked">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-2">
+                                <svg class="w-6 h-6 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+                                    <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z"/>
+                                </svg>
+                                <div>
+                                    <h4 class="font-semibold text-white">VAN-006</h4>
+                                    <p class="text-xs text-gray-400">KDH Van</p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-1 bg-red-600 text-red-100 rounded text-xs font-medium">Booked</span>
+                        </div>
+                        <div class="space-y-1 text-sm text-gray-300">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Type:</span>
+                                <span>Van</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Capacity:</span>
+                                <span>14 Passengers</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Booked By:</span>
+                                <span>Dr. Fernando</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Return Date:</span>
+                                <span>Jan 20, 2024</span>
+                            </div>
+                        </div>
+                        <button disabled class="w-full mt-3 px-3 py-2 bg-gray-700 text-gray-400 rounded text-sm font-medium cursor-not-allowed">
+                            Not Available
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Stats -->
+                <div class="mt-6 grid grid-cols-4 gap-4 pt-4 border-t border-gray-600">
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-green-400" id="available-count">3</p>
+                        <p class="text-xs text-gray-400">Available</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-red-400" id="booked-count">2</p>
+                        <p class="text-xs text-gray-400">Booked</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-yellow-400" id="maintenance-count">1</p>
+                        <p class="text-xs text-gray-400">Maintenance</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-blue-400" id="total-count">6</p>
+                        <p class="text-xs text-gray-400">Total Fleet</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Pending Requests</p>
+                            <p class="text-3xl font-bold text-yellow-400">3</p>
+                        </div>
+                        <div class="bg-yellow-500 p-3 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Approved Trips</p>
+                            <p class="text-3xl font-bold text-green-400">12</p>
+                        </div>
+                        <div class="bg-green-500 p-3 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Total Requests</p>
+                            <p class="text-3xl font-bold text-blue-400">18</p>
+                        </div>
+                        <div class="bg-blue-500 p-3 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">This Month</p>
+                            <p class="text-3xl font-bold text-indigo-400">5</p>
+                        </div>
+                        <div class="bg-indigo-500 p-3 rounded-lg">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="card-gradient p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-semibold text-white">⚡ Quick Actions</h3>
+                        <span class="text-xs text-gray-400">Most Used</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="quickVehicleRequest()" class="bg-blue-600 hover:bg-blue-700 p-4 rounded-lg text-white font-medium text-sm flex flex-col items-center justify-center transition-colors">
+                            <svg class="w-6 h-6 mb-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+                            </svg>
+                            Quick Request
+                        </button>
+                        <button onclick="emergencyRequest()" class="bg-red-600 hover:bg-red-700 p-4 rounded-lg text-white font-medium text-sm flex flex-col items-center justify-center transition-colors">
+                            <svg class="w-6 h-6 mb-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                            </svg>
+                            Emergency
+                        </button>
+                        <button onclick="checkAvailability()" class="bg-green-600 hover:bg-green-700 p-4 rounded-lg text-white font-medium text-sm flex flex-col items-center justify-center transition-colors">
+                            <svg class="w-6 h-6 mb-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clip-rule="evenodd"/>
+                            </svg>
+                            Check Fleet
+                        </button>
+                        <button onclick="submitTravelReport()" class="bg-indigo-600 hover:bg-indigo-700 p-4 rounded-lg text-white font-medium text-sm flex flex-col items-center justify-center transition-colors">
+                            <svg class="w-6 h-6 mb-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/>
+                            </svg>
+                            Travel Report
+                        </button>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-600">
+                        <button onclick="showSection('my-reservations')" class="w-full text-left text-sm text-gray-300 hover:text-white flex items-center justify-between">
+                            <span>View All My Reservations</span>
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-gradient p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-semibold text-white">🔔 Recent Notifications</h3>
+                        <button onclick="markAllRead()" class="text-xs text-blue-400 hover:text-blue-300">Mark all read</button>
+                    </div>
+                    <div class="space-y-3 max-h-48 overflow-y-auto">
+                        <div class="flex items-start space-x-3 p-3 bg-gray-800 rounded-lg">
+                            <div class="flex-shrink-0">
+                                <span class="status-approved text-lg">✓</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm text-gray-300">Conference trip to Colombo approved</p>
+                                <p class="text-xs text-gray-500 mt-1">2 hours ago</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-3 p-3 bg-gray-800 rounded-lg">
+                            <div class="flex-shrink-0">
+                                <span class="status-pending text-lg">⏱</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm text-gray-300">Field visit request under review</p>
+                                <p class="text-xs text-gray-500 mt-1">5 hours ago</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-3 p-3 bg-gray-800 rounded-lg">
+                            <div class="flex-shrink-0">
+                                <span class="status-approved text-lg">✓</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm text-gray-300">Workshop transport confirmed for tomorrow</p>
+                                <p class="text-xs text-gray-500 mt-1">1 day ago</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-3 p-3 bg-gray-800 rounded-lg">
+                            <div class="flex-shrink-0">
+                                <span class="text-blue-400 text-lg">ℹ</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm text-gray-300">Vehicle CAR-001 available for booking</p>
+                                <p class="text-xs text-gray-500 mt-1">2 days ago</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-600">
+                        <button onclick="viewAllNotifications()" class="w-full text-left text-sm text-gray-300 hover:text-white flex items-center justify-between">
+                            <span>View All Notifications</span>
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Reservations -->
+            <div class="card-gradient p-6 rounded-xl">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold text-white">Recent Reservations</h3>
+                    <button class="btn-primary px-4 py-2 rounded-lg text-white font-medium">
+                        View All
+                    </button>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-600">
+                                <th class="text-left text-gray-300 font-medium py-3">Date</th>
+                                <th class="text-left text-gray-300 font-medium py-3">Purpose</th>
+                                <th class="text-left text-gray-300 font-medium py-3">Destination</th>
+                                <th class="text-left text-gray-300 font-medium py-3">Status</th>
+                                <th class="text-left text-gray-300 font-medium py-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-gray-300">
+                            <tr class="border-b border-gray-700">
+                                <td class="py-4">2024-01-15</td>
+                                <td class="py-4">Academic Conference</td>
+                                <td class="py-4">Colombo</td>
+                                <td class="py-4"><span class="status-approved">Approved</span></td>
+                                <td class="py-4">
+                                    <button class="text-blue-400 hover:text-blue-300 text-sm">View Details</button>
+                                </td>
+                            </tr>
+                            <tr class="border-b border-gray-700">
+                                <td class="py-4">2024-01-12</td>
+                                <td class="py-4">Field Research</td>
+                                <td class="py-4">Kandy</td>
+                                <td class="py-4"><span class="status-pending">Pending</span></td>
+                                <td class="py-4">
+                                    <button class="text-blue-400 hover:text-blue-300 text-sm">Edit</button>
+                                </td>
+                            </tr>
+                            <tr class="border-b border-gray-700">
+                                <td class="py-4">2024-01-10</td>
+                                <td class="py-4">Workshop</td>
+                                <td class="py-4">Gampaha</td>
+                                <td class="py-4"><span class="status-approved">Approved</span></td>
+                                <td class="py-4">
+                                    <button class="text-blue-400 hover:text-blue-300 text-sm">View Details</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Session validation - redirect to login if not logged in
+        window.addEventListener('load', function() {
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            const userRole = sessionStorage.getItem('userRole');
+            
+            if (!isLoggedIn || isLoggedIn !== 'true') {
+                alert('Please log in to access the dashboard.');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            if (userRole !== 'lecturer' && userRole !== 'staff') {
+                alert('Access denied. Staff privileges required.');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Display user name in header
+            const userName = sessionStorage.getItem('userName');
+            if (userName) {
+                const headerElement = document.querySelector('.text-3xl.font-bold.text-white');
+                if (headerElement) {
+                    headerElement.textContent = 'Welcome, ' + userName;
+                }
+            }
+        });
+
+        function logout() {
+            sessionStorage.clear();
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        // Menu Navigation System
+        function showSection(sectionId) {
+            // Remove active class from all nav items
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.classList.remove('active', 'text-white');
+                item.classList.add('text-gray-300');
+            });
+
+            // Add active class to clicked nav item
+            const activeItem = document.querySelector(`[data-section="${sectionId}"]`);
+            if (activeItem) {
+                activeItem.classList.add('active', 'text-white');
+                activeItem.classList.remove('text-gray-300');
+            }
+
+            // Handle section content switching
+            switch(sectionId) {
+                case 'dashboard':
+                    // Already showing dashboard content
+                    break;
+                case 'new-request':
+                    quickVehicleRequest();
+                    break;
+                case 'emergency-request':
+                    emergencyRequest();
+                    break;
+                case 'my-reservations':
+                    showMyReservations();
+                    break;
+                case 'vehicle-availability':
+                    checkAvailability();
+                    break;
+                case 'travel-history':
+                    showTravelHistory();
+                    break;
+                case 'profile':
+                    showProfile();
+                    break;
+                case 'pending-approvals':
+                    showPendingApprovals();
+                    break;
+                case 'department-vehicles':
+                    showDepartmentVehicles();
+                    break;
+                case 'travel-reports':
+                    showTravelReports();
+                    break;
+                case 'preferences':
+                    showPreferences();
+                    break;
+                case 'help':
+                    showHelp();
+                    break;
+                default:
+                    showComingSoon(sectionId);
+            }
+        }
+
+        // Quick Action Functions
+        function quickVehicleRequest() {
+            const modal = createModal('Quick Vehicle Request', `
+                <form class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Departure Date</label>
+                            <input type="date" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Departure Time</label>
+                            <input type="time" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Destination</label>
+                        <input type="text" placeholder="Enter destination" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Purpose</label>
+                        <select class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                            <option value="">Select purpose</option>
+                            <option value="academic">Academic Conference</option>
+                            <option value="research">Field Research</option>
+                            <option value="workshop">Workshop/Training</option>
+                            <option value="meeting">Official Meeting</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Passengers</label>
+                            <input type="number" min="1" max="50" value="1" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Vehicle Type</label>
+                            <select class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                                <option value="">Auto-select</option>
+                                <option value="car">Car (1-4 people)</option>
+                                <option value="van">Van (5-12 people)</option>
+                                <option value="bus">Bus (13+ people)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Additional Notes</label>
+                        <textarea rows="3" placeholder="Any special requirements or notes..." class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white"></textarea>
+                    </div>
+                </form>
+            `, [
+                {
+                    text: 'Submit Request',
+                    class: 'bg-blue-600 hover:bg-blue-700',
+                    onclick: 'submitQuickRequest()'
+                },
+                {
+                    text: 'Cancel',
+                    class: 'bg-gray-600 hover:bg-gray-700',
+                    onclick: 'closeModal()'
+                }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        function emergencyRequest() {
+            const modal = createModal('🚨 Emergency Vehicle Request', `
+                <div class="bg-red-900 border border-red-700 rounded-lg p-4 mb-4">
+                    <p class="text-red-200 text-sm">
+                        <strong>Emergency requests</strong> are prioritized and will be reviewed immediately. 
+                        Please ensure this is a genuine emergency requiring urgent transportation.
+                    </p>
+                </div>
+                <form class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Emergency Type</label>
+                        <select class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                            <option value="">Select emergency type</option>
+                            <option value="medical">Medical Emergency</option>
+                            <option value="academic">Urgent Academic Matter</option>
+                            <option value="official">Critical Official Business</option>
+                            <option value="safety">Safety/Security Issue</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Destination</label>
+                        <input type="text" placeholder="Emergency destination" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Required By</label>
+                            <input type="datetime-local" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Passengers</label>
+                            <input type="number" min="1" max="10" value="1" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Emergency Details</label>
+                        <textarea rows="4" placeholder="Provide detailed explanation of the emergency..." class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required></textarea>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Contact Number</label>
+                        <input type="tel" placeholder="Emergency contact number" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                    </div>
+                </form>
+            `, [
+                {
+                    text: 'Submit Emergency Request',
+                    class: 'bg-red-600 hover:bg-red-700',
+                    onclick: 'submitEmergencyRequest()'
+                },
+                {
+                    text: 'Cancel',
+                    class: 'bg-gray-600 hover:bg-gray-700',
+                    onclick: 'closeModal()'
+                }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        function checkAvailability() {
+            const modal = createModal('🚗 Vehicle Availability Checker', `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Check Date</label>
+                            <input type="date" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Duration</label>
+                            <select class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white">
+                                <option value="half-day">Half Day (4 hours)</option>
+                                <option value="full-day">Full Day (8 hours)</option>
+                                <option value="multi-day">Multiple Days</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-800 rounded-lg p-4">
+                        <h4 class="font-medium text-white mb-3">Available Vehicles</h4>
+                        <div class="space-y-2" id="availableVehicles">
+                            <div class="flex items-center justify-between p-3 bg-gray-700 rounded">
+                                <div>
+                                    <span class="text-white font-medium">CAR-001</span>
+                                    <span class="text-gray-400 text-sm ml-2">Toyota Corolla</span>
+                                </div>
+                                <span class="text-green-400 text-sm">Available</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-700 rounded">
+                                <div>
+                                    <span class="text-white font-medium">VAN-002</span>
+                                    <span class="text-gray-400 text-sm ml-2">Toyota Hiace</span>
+                                </div>
+                                <span class="text-green-400 text-sm">Available</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-700 rounded">
+                                <div>
+                                    <span class="text-white font-medium">BUS-003</span>
+                                    <span class="text-gray-400 text-sm ml-2">Mitsubishi Rosa</span>
+                                </div>
+                                <span class="text-red-400 text-sm">Booked</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `, [
+                {
+                    text: 'Book Selected Vehicle',
+                    class: 'bg-green-600 hover:bg-green-700',
+                    onclick: 'bookSelectedVehicle()'
+                },
+                {
+                    text: 'Close',
+                    class: 'bg-gray-600 hover:bg-gray-700',
+                    onclick: 'closeModal()'
+                }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        function submitTravelReport() {
+            const modal = createModal('📋 Submit Travel Report', `
+                <form class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Select Trip</label>
+                        <select class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                            <option value="">Select completed trip</option>
+                            <option value="trip1">Conference - Colombo (Jan 15, 2024)</option>
+                            <option value="trip2">Workshop - Gampaha (Jan 10, 2024)</option>
+                            <option value="trip3">Research - Kandy (Jan 08, 2024)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Start Odometer</label>
+                            <input type="number" placeholder="km" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">End Odometer</label>
+                            <input type="number" placeholder="km" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Fuel Cost (LKR)</label>
+                        <input type="number" step="0.01" placeholder="0.00" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Trip Summary</label>
+                        <textarea rows="4" placeholder="Brief summary of the trip, achievements, issues encountered..." class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required></textarea>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Attach Receipts (Optional)</label>
+                        <input type="file" multiple accept="image/*,.pdf" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white">
+                    </div>
+                </form>
+            `, [
+                {
+                    text: 'Submit Report',
+                    class: 'bg-indigo-600 hover:bg-indigo-700',
+                    onclick: 'submitReport()'
+                },
+                {
+                    text: 'Save Draft',
+                    class: 'bg-gray-600 hover:bg-gray-700',
+                    onclick: 'saveDraft()'
+                }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        function showMyReservations() {
+            const modal = createModal('📅 My Reservations', `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 bg-blue-600 text-white rounded text-sm">All</button>
+                            <button class="px-3 py-1 bg-gray-700 text-gray-300 hover:bg-gray-600 rounded text-sm">Pending</button>
+                            <button class="px-3 py-1 bg-gray-700 text-gray-300 hover:bg-gray-600 rounded text-sm">Approved</button>
+                            <button class="px-3 py-1 bg-gray-700 text-gray-300 hover:bg-gray-600 rounded text-sm">Completed</button>
+                        </div>
+                        <button onclick="quickVehicleRequest()" class="px-3 py-1 bg-green-600 hover:bg-green-700 text-white rounded text-sm">+ New Request</button>
+                    </div>
+                    
+                    <div class="max-h-96 overflow-y-auto space-y-3">
+                        <div class="bg-gray-800 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-medium text-white">Academic Conference - Colombo</h4>
+                                <span class="px-2 py-1 bg-green-600 text-green-100 rounded text-xs">Approved</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm text-gray-400">
+                                <div>📅 Jan 15, 2024 - 08:00 AM</div>
+                                <div>🚗 Vehicle: CAR-001</div>
+                                <div>👥 Passengers: 3</div>
+                                <div>📍 Distance: ~120 km</div>
+                            </div>
+                            <div class="mt-3 flex space-x-2">
+                                <button class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs">View Details</button>
+                                <button class="px-3 py-1 bg-gray-600 hover:bg-gray-700 text-white rounded text-xs">Download Pass</button>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-800 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-medium text-white">Field Research - Kandy</h4>
+                                <span class="px-2 py-1 bg-yellow-600 text-yellow-100 rounded text-xs">Pending</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm text-gray-400">
+                                <div>📅 Jan 18, 2024 - 07:00 AM</div>
+                                <div>🚗 Vehicle: TBD</div>
+                                <div>👥 Passengers: 2</div>
+                                <div>📍 Distance: ~45 km</div>
+                            </div>
+                            <div class="mt-3 flex space-x-2">
+                                <button class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs">Edit Request</button>
+                                <button class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-xs">Cancel</button>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-800 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-medium text-white">Workshop - Gampaha</h4>
+                                <span class="px-2 py-1 bg-gray-600 text-gray-100 rounded text-xs">Completed</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm text-gray-400">
+                                <div>📅 Jan 10, 2024 - 09:00 AM</div>
+                                <div>🚗 Vehicle: VAN-002</div>
+                                <div>👥 Passengers: 8</div>
+                                <div>📍 Distance: ~25 km</div>
+                            </div>
+                            <div class="mt-3 flex space-x-2">
+                                <button class="px-3 py-1 bg-green-600 hover:bg-green-700 text-white rounded text-xs">Submit Report</button>
+                                <button class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `, [
+                {
+                    text: 'Close',
+                    class: 'bg-gray-600 hover:bg-gray-700',
+                    onclick: 'closeModal()'
+                }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        // Utility Functions
+        function createModal(title, content, buttons = []) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-slate-800 rounded-xl max-w-2xl w-full max-h-96 overflow-y-auto">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-bold text-white">${title}</h3>
+                            <button onclick="closeModal()" class="text-gray-400 hover:text-white">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="mb-6">${content}</div>
+                        <div class="flex gap-3 justify-end">
+                            ${buttons.map(btn => `
+                                <button onclick="${btn.onclick}" class="px-4 py-2 ${btn.class} text-white rounded-lg transition-colors">
+                                    ${btn.text}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            return modal;
+        }
+
+        function closeModal() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // Action Handlers
+        function submitQuickRequest() {
+            alert('Vehicle request submitted successfully! You will receive a confirmation email shortly.');
+            closeModal();
+        }
+
+        function submitEmergencyRequest() {
+            alert('Emergency request submitted! Our team will contact you within 15 minutes.');
+            closeModal();
+        }
+
+        function bookSelectedVehicle() {
+            alert('Redirecting to booking form for selected vehicle...');
+            closeModal();
+            quickVehicleRequest();
+        }
+
+        function submitReport() {
+            alert('Travel report submitted successfully!');
+            closeModal();
+        }
+
+        function saveDraft() {
+            alert('Report saved as draft. You can complete it later from My Reservations.');
+            closeModal();
+        }
+
+        function markAllRead() {
+            alert('All notifications marked as read!');
+        }
+
+        function viewAllNotifications() {
+            alert('Opening full notifications panel...');
+        }
+
+        function showComingSoon(section) {
+            const title = section.replace(/-/g, ' ');
+            const modal = createModal('Coming Soon', `
+                <p class="text-gray-300">The <strong>${title}</strong> section is being prepared and will be available shortly.</p>
+                <p class="text-sm text-gray-400 mt-3">In the meantime, use Quick Actions or contact <em>Help & Support</em> for assistance.</p>
+            `, [
+                {
+                    text: 'OK',
+                    class: 'bg-blue-600 hover:bg-blue-700',
+                    onclick: 'closeModal()'
+                }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        function showTravelHistory() {
+            const content = `
+                <div class="space-y-4">
+                    <div class="max-h-80 overflow-y-auto space-y-3">
+                        <div class="bg-gray-800 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-medium text-white">Conference - Colombo</h4>
+                                <span class="px-2 py-1 bg-green-600 text-green-100 rounded text-xs">Completed</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm text-gray-400">
+                                <div>📅 Jan 15, 2024 - 08:00 AM</div>
+                                <div>🚗 CAR-001</div>
+                                <div>👥 3 passengers</div>
+                                <div>📍 Colombo</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-800 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-medium text-white">Field Research - Kandy</h4>
+                                <span class="px-2 py-1 bg-yellow-600 text-yellow-100 rounded text-xs">Pending</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm text-gray-400">
+                                <div>📅 Jan 18, 2024 - 07:00 AM</div>
+                                <div>🚗 TBD</div>
+                                <div>👥 2 passengers</div>
+                                <div>📍 Kandy</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const modal = createModal('Travel History', content, [
+                { text: 'Close', class: 'bg-gray-600 hover:bg-gray-700', onclick: 'closeModal()' }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        function showProfile() {
+            const content = `
+                <form class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Full Name</label>
+                        <input id="profileName" type="text" value="Dr. John Doe" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Department</label>
+                        <input id="profileDept" type="text" value="Computer Science" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Email</label>
+                            <input id="profileEmail" type="email" value="john.doe@uok.edu" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Phone</label>
+                            <input id="profilePhone" type="tel" value="+94 77 123 4567" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white">
+                        </div>
+                    </div>
+                </form>
+            `;
+
+            const modal = createModal('My Profile', content, [
+                { text: 'Save', class: 'bg-blue-600 hover:bg-blue-700', onclick: 'saveProfile()' },
+                { text: 'Close', class: 'bg-gray-600 hover:bg-gray-700', onclick: 'closeModal()' }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        function saveProfile() {
+            const name = document.getElementById('profileName')?.value || '';
+            const dept = document.getElementById('profileDept')?.value || '';
+            const email = document.getElementById('profileEmail')?.value || '';
+            const phone = document.getElementById('profilePhone')?.value || '';
+
+            // Minimal client-side validation
+            if (!name || !email) {
+                alert('Please provide at least your name and email.');
+                return;
+            }
+
+            // Simulate saving
+            closeModal();
+            setTimeout(() => {
+                alert('Profile updated successfully!');
+            }, 300);
+        }
+
+        function showMultiDayRequest() {
+            const modal = createModal('🗓️ Multi-Day Trip Request', `
+                <form class="space-y-4">
+                    <div class="bg-blue-900 border border-blue-700 rounded-lg p-4 mb-4">
+                        <p class="text-blue-200 text-sm">
+                            <strong>Multi-day trips</strong> require special approval and advance planning. 
+                            Please provide detailed itinerary and accommodation information.
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Start Date</label>
+                            <input type="date" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">End Date</label>
+                            <input type="date" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Primary Destination</label>
+                        <input type="text" placeholder="Main destination city" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Trip Purpose</label>
+                        <select class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                            <option value="">Select purpose</option>
+                            <option value="conference">Academic Conference</option>
+                            <option value="research">Extended Research</option>
+                            <option value="collaboration">University Collaboration</option>
+                            <option value="training">Training Program</option>
+                            <option value="official">Official Business</option>
+                        </select>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Total Passengers</label>
+                            <input type="number" min="1" max="50" value="1" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Estimated Distance</label>
+                            <input type="number" placeholder="Total km" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Detailed Itinerary</label>
+                        <textarea rows="4" placeholder="Day-by-day schedule, locations to visit, accommodation details..." class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required></textarea>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Budget Estimate (LKR)</label>
+                        <input type="number" step="0.01" placeholder="Estimated total cost" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white">
+                    </div>
+                </form>
+            `, [
+                {
+                    text: 'Submit Multi-Day Request',
+                    class: 'bg-blue-600 hover:bg-blue-700',
+                    onclick: 'submitMultiDayRequest()'
+                },
+                {
+                    text: 'Cancel',
+                    class: 'bg-gray-600 hover:bg-gray-700',
+                    onclick: 'closeModal()'
+                }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        function showPendingApprovals() {
+            const modal = createModal('⏱️ Pending Approvals', `
+                <div class="space-y-4">
+                    <div class="bg-yellow-900 border border-yellow-700 rounded-lg p-3 mb-4">
+                        <p class="text-yellow-200 text-sm">Requests currently under review by department heads and registrar.</p>
+                    </div>
+                    
+                    <div class="max-h-80 overflow-y-auto space-y-3">
+                        <div class="bg-gray-800 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-medium text-white">Field Research - Kandy</h4>
+                                <span class="px-2 py-1 bg-yellow-600 text-yellow-100 rounded text-xs">Pending Review</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm text-gray-400 mb-3">
+                                <div>📅 Jan 18, 2024 - 07:00 AM</div>
+                                <div>👥 2 passengers</div>
+                                <div>📍 45 km distance</div>
+                                <div>⏱️ Submitted 2 days ago</div>
+                            </div>
+                            <div class="text-sm text-gray-400">
+                                <strong>Status:</strong> Awaiting HOD approval
+                            </div>
+                            <div class="mt-3 flex space-x-2">
+                                <button class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs">View Details</button>
+                                <button class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-xs">Cancel Request</button>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-800 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-medium text-white">Workshop - Galle</h4>
+                                <span class="px-2 py-1 bg-yellow-600 text-yellow-100 rounded text-xs">Pending Review</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm text-gray-400 mb-3">
+                                <div>📅 Jan 25, 2024 - 09:00 AM</div>
+                                <div>👥 5 passengers</div>
+                                <div>📍 180 km distance</div>
+                                <div>⏱️ Submitted 1 day ago</div>
+                            </div>
+                            <div class="text-sm text-gray-400">
+                                <strong>Status:</strong> Initial review in progress
+                            </div>
+                            <div class="mt-3 flex space-x-2">
+                                <button class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs">View Details</button>
+                                <button class="px-3 py-1 bg-orange-600 hover:bg-orange-700 text-white rounded text-xs">Edit Request</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `, [
+                {
+                    text: 'Refresh Status',
+                    class: 'bg-blue-600 hover:bg-blue-700',
+                    onclick: 'refreshPendingStatus()'
+                },
+                {
+                    text: 'Close',
+                    class: 'bg-gray-600 hover:bg-gray-700',
+                    onclick: 'closeModal()'
+                }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        function showDepartmentVehicles() {
+            const modal = createModal('🚗 Department Fleet', `
+                <div class="space-y-4">
+                    <div class="bg-blue-900 border border-blue-700 rounded-lg p-3 mb-4">
+                        <p class="text-blue-200 text-sm">Vehicles assigned to Computer Science Department and their current status.</p>
+                    </div>
+                    
+                    <div class="max-h-80 overflow-y-auto space-y-3">
+                        <div class="bg-gray-800 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <div>
+                                    <h4 class="font-medium text-white">CAR-CS-001</h4>
+                                    <p class="text-sm text-gray-400">Toyota Corolla 2020</p>
+                                </div>
+                                <span class="px-2 py-1 bg-green-600 text-green-100 rounded text-xs">Available</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm text-gray-400">
+                                <div>📊 Mileage: 45,230 km</div>
+                                <div>⛽ Fuel: 85%</div>
+                                <div>🔧 Last Service: Dec 15, 2023</div>
+                                <div>👥 Capacity: 4 passengers</div>
+                            </div>
+                            <div class="mt-3">
+                                <button class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs">Book This Vehicle</button>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-800 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <div>
+                                    <h4 class="font-medium text-white">VAN-CS-002</h4>
+                                    <p class="text-sm text-gray-400">Toyota Hiace 2019</p>
+                                </div>
+                                <span class="px-2 py-1 bg-red-600 text-red-100 rounded text-xs">In Use</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm text-gray-400">
+                                <div>📊 Mileage: 67,890 km</div>
+                                <div>⛽ Fuel: 60%</div>
+                                <div>🔧 Next Service: Jan 28, 2024</div>
+                                <div>👥 Capacity: 12 passengers</div>
+                            </div>
+                            <div class="mt-3">
+                                <p class="text-sm text-gray-400">Currently used by: Prof. Silva (Research Trip)</p>
+                                <p class="text-xs text-gray-500">Available after: Jan 20, 2024</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `, [
+                {
+                    text: 'Request New Vehicle',
+                    class: 'bg-blue-600 hover:bg-blue-700',
+                    onclick: 'quickVehicleRequest()'
+                },
+                {
+                    text: 'Close',
+                    class: 'bg-gray-600 hover:bg-gray-700',
+                    onclick: 'closeModal()'
+                }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        function showTravelReports() {
+            const modal = createModal('📋 Travel Reports', `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 bg-blue-600 text-white rounded text-sm">Submitted</button>
+                            <button class="px-3 py-1 bg-gray-700 text-gray-300 hover:bg-gray-600 rounded text-sm">Pending</button>
+                            <button class="px-3 py-1 bg-gray-700 text-gray-300 hover:bg-gray-600 rounded text-sm">Drafts</button>
+                        </div>
+                        <button onclick="submitTravelReport()" class="px-3 py-1 bg-green-600 hover:bg-green-700 text-white rounded text-sm">+ New Report</button>
+                    </div>
+                    
+                    <div class="max-h-80 overflow-y-auto space-y-3">
+                        <div class="bg-gray-800 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-medium text-white">Conference Report - Colombo</h4>
+                                <span class="px-2 py-1 bg-green-600 text-green-100 rounded text-xs">Submitted</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm text-gray-400 mb-2">
+                                <div>📅 Trip: Jan 15, 2024</div>
+                                <div>📊 Distance: 240 km</div>
+                                <div>💰 Cost: LKR 8,500</div>
+                                <div>✅ Submitted: Jan 16, 2024</div>
+                            </div>
+                            <div class="mt-3 flex space-x-2">
+                                <button class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs">View Report</button>
+                                <button class="px-3 py-1 bg-gray-600 hover:bg-gray-700 text-white rounded text-xs">Download PDF</button>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-800 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-medium text-white">Workshop Report - Gampaha</h4>
+                                <span class="px-2 py-1 bg-yellow-600 text-yellow-100 rounded text-xs">Pending</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm text-gray-400 mb-2">
+                                <div>📅 Trip: Jan 10, 2024</div>
+                                <div>📊 Distance: 50 km</div>
+                                <div>💰 Cost: Pending</div>
+                                <div>📝 Status: Awaiting submission</div>
+                            </div>
+                            <div class="mt-3 flex space-x-2">
+                                <button class="px-3 py-1 bg-orange-600 hover:bg-orange-700 text-white rounded text-xs">Complete Report</button>
+                                <button class="px-3 py-1 bg-gray-600 hover:bg-gray-700 text-white rounded text-xs">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `, [
+                {
+                    text: 'Close',
+                    class: 'bg-gray-600 hover:bg-gray-700',
+                    onclick: 'closeModal()'
+                }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        function showPreferences() {
+            const modal = createModal('⚙️ Preferences', `
+                <form class="space-y-4">
+                    <div class="space-y-3">
+                        <h4 class="font-medium text-white">Notification Settings</h4>
+                        <div class="space-y-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="mr-3 rounded bg-gray-700 border-gray-600 text-blue-600">
+                                <span class="text-gray-300">Email notifications for approval status</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" checked class="mr-3 rounded bg-gray-700 border-gray-600 text-blue-600">
+                                <span class="text-gray-300">SMS alerts for urgent updates</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="mr-3 rounded bg-gray-700 border-gray-600 text-blue-600">
+                                <span class="text-gray-300">Weekly activity summary</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <h4 class="font-medium text-white">Default Request Settings</h4>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Preferred Vehicle Type</label>
+                                <select class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white">
+                                    <option value="auto">Auto-select</option>
+                                    <option value="car">Car</option>
+                                    <option value="van">Van</option>
+                                    <option value="bus">Bus</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Default Departure Time</label>
+                                <input type="time" value="08:00" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <h4 class="font-medium text-white">Interface Settings</h4>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Dashboard Theme</label>
+                                <select class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white">
+                                    <option value="dark">Dark (Current)</option>
+                                    <option value="light">Light</option>
+                                    <option value="auto">Auto</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Language</label>
+                                <select class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white">
+                                    <option value="en">English</option>
+                                    <option value="si">Sinhala</option>
+                                    <option value="ta">Tamil</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            `, [
+                {
+                    text: 'Save Preferences',
+                    class: 'bg-blue-600 hover:bg-blue-700',
+                    onclick: 'savePreferences()'
+                },
+                {
+                    text: 'Reset to Defaults',
+                    class: 'bg-gray-600 hover:bg-gray-700',
+                    onclick: 'resetPreferences()'
+                }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        function showHelp() {
+            const modal = createModal('❓ Help & Support', `
+                <div class="space-y-4">
+                    <div class="bg-blue-900 border border-blue-700 rounded-lg p-4">
+                        <h4 class="font-medium text-blue-200">Quick Help</h4>
+                        <p class="text-blue-300 text-sm mt-2">Need immediate assistance? Contact the VMS support team.</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-gray-800 rounded-lg p-4">
+                            <h4 class="font-medium text-white mb-2">📞 Contact Support</h4>
+                            <div class="space-y-2 text-sm text-gray-300">
+                                <div>Phone: +94 81 203 9000</div>
+                                <div>Email: vms-support@uok.edu</div>
+                                <div>Hours: 8:00 AM - 5:00 PM</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-800 rounded-lg p-4">
+                            <h4 class="font-medium text-white mb-2">🏢 Office Location</h4>
+                            <div class="space-y-2 text-sm text-gray-300">
+                                <div>Administration Building</div>
+                                <div>Ground Floor, Room G-12</div>
+                                <div>University of Kelaniya</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <h4 class="font-medium text-white">📚 Frequently Asked Questions</h4>
+                        <div class="space-y-2">
+                            <details class="bg-gray-800 rounded-lg p-3">
+                                <summary class="cursor-pointer text-gray-300 hover:text-white">How do I request a vehicle?</summary>
+                                <p class="text-sm text-gray-400 mt-2">Use the "Quick Request" button or go to Vehicle Requests > New Request. Fill in the required details and submit for approval.</p>
+                            </details>
+                            <details class="bg-gray-800 rounded-lg p-3">
+                                <summary class="cursor-pointer text-gray-300 hover:text-white">How long does approval take?</summary>
+                                <p class="text-sm text-gray-400 mt-2">Regular requests: 2-3 business days. Emergency requests: Within 2 hours during office hours.</p>
+                            </details>
+                            <details class="bg-gray-800 rounded-lg p-3">
+                                <summary class="cursor-pointer text-gray-300 hover:text-white">Can I modify a submitted request?</summary>
+                                <p class="text-sm text-gray-400 mt-2">Yes, you can edit requests that are still pending approval. Once approved, contact support for changes.</p>
+                            </details>
+                            <details class="bg-gray-800 rounded-lg p-3">
+                                <summary class="cursor-pointer text-gray-300 hover:text-white">What documents do I need?</summary>
+                                <p class="text-sm text-gray-400 mt-2">Valid university ID, trip approval letter (for external trips), and passenger list if traveling with others.</p>
+                            </details>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-800 rounded-lg p-4">
+                        <h4 class="font-medium text-white mb-2">🎥 Training Resources</h4>
+                        <div class="space-y-2">
+                            <button class="text-blue-400 hover:text-blue-300 text-sm block">► VMS User Guide (PDF)</button>
+                            <button class="text-blue-400 hover:text-blue-300 text-sm block">► Video Tutorial: Making Your First Request</button>
+                            <button class="text-blue-400 hover:text-blue-300 text-sm block">► Emergency Request Guidelines</button>
+                        </div>
+                    </div>
+                </div>
+            `, [
+                {
+                    text: 'Contact Support',
+                    class: 'bg-blue-600 hover:bg-blue-700',
+                    onclick: 'contactSupport()'
+                },
+                {
+                    text: 'Close',
+                    class: 'bg-gray-600 hover:bg-gray-700',
+                    onclick: 'closeModal()'
+                }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        // Additional helper functions
+        function submitMultiDayRequest() {
+            alert('Multi-day trip request submitted successfully! Due to the extended nature, this will require additional approval steps.');
+            closeModal();
+        }
+
+        function refreshPendingStatus() {
+            alert('Status refreshed! No new updates at this time.');
+            closeModal();
+        }
+
+        function savePreferences() {
+            alert('Preferences saved successfully!');
+            closeModal();
+        }
+
+        function resetPreferences() {
+            if (confirm('Are you sure you want to reset all preferences to defaults?')) {
+                alert('Preferences reset to default values.');
+                closeModal();
+            }
+        }
+
+        function contactSupport() {
+            alert('Opening support contact form...');
+            closeModal();
+        }
+
+        // Real-Time Vehicle Availability Functions
+        function refreshAvailability() {
+            const lastUpdatedEl = document.getElementById('lastUpdated');
+            if (lastUpdatedEl) {
+                lastUpdatedEl.textContent = 'Refreshing...';
+                
+                // Simulate API call
+                setTimeout(() => {
+                    const now = new Date();
+                    const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                    lastUpdatedEl.textContent = timeStr;
+                    
+                    // Show success message
+                    showToast('Vehicle availability updated successfully!', 'success');
+                }, 1000);
+            }
+        }
+
+        function filterVehicles(status) {
+            // Update button states
+            const buttons = ['all', 'available', 'booked', 'maintenance'];
+            buttons.forEach(btn => {
+                const el = document.getElementById(`filter-${btn}`);
+                if (el) {
+                    if (btn === status) {
+                        el.className = 'px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium';
+                    } else {
+                        el.className = 'px-4 py-2 bg-gray-700 text-gray-300 hover:bg-gray-600 rounded-lg text-sm font-medium';
+                    }
+                }
+            });
+
+            // Filter vehicle cards
+            const cards = document.querySelectorAll('.vehicle-card');
+            cards.forEach(card => {
+                if (status === 'all') {
+                    card.style.display = 'block';
+                } else {
+                    if (card.dataset.status === status) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                }
+            });
+        }
+
+        function bookVehicle(vehicleId) {
+            const modal = createModal(`Book Vehicle: ${vehicleId}`, `
+                <form class="space-y-4">
+                    <div class="bg-blue-900 border border-blue-700 rounded-lg p-3 mb-4">
+                        <p class="text-blue-200 text-sm">
+                            You are booking <strong>${vehicleId}</strong>. Please provide trip details below.
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Departure Date</label>
+                            <input type="date" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Departure Time</label>
+                            <input type="time" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Destination</label>
+                        <input type="text" placeholder="Enter destination" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Purpose</label>
+                        <select class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                            <option value="">Select purpose</option>
+                            <option value="academic">Academic Conference</option>
+                            <option value="research">Field Research</option>
+                            <option value="workshop">Workshop/Training</option>
+                            <option value="meeting">Official Meeting</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Passengers</label>
+                            <input type="number" min="1" max="50" value="1" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Duration</label>
+                            <select class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white" required>
+                                <option value="half-day">Half Day</option>
+                                <option value="full-day">Full Day</option>
+                                <option value="multi-day">Multiple Days</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Additional Notes</label>
+                        <textarea rows="3" placeholder="Any special requirements..." class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white"></textarea>
+                    </div>
+                </form>
+            `, [
+                {
+                    text: 'Confirm Booking',
+                    class: 'bg-green-600 hover:bg-green-700',
+                    onclick: `submitVehicleBooking('${vehicleId}')`
+                },
+                {
+                    text: 'Cancel',
+                    class: 'bg-gray-600 hover:bg-gray-700',
+                    onclick: 'closeModal()'
+                }
+            ]);
+            document.body.appendChild(modal);
+        }
+
+        function submitVehicleBooking(vehicleId) {
+            closeModal();
+            showToast(`Booking request for ${vehicleId} submitted successfully!`, 'success');
+            
+            // Simulate updating the vehicle status
+            setTimeout(() => {
+                showToast('Your booking has been sent for approval', 'info');
+            }, 1500);
+        }
+
+        function showToast(message, type = 'info') {
+            const colors = {
+                success: 'bg-green-600',
+                error: 'bg-red-600',
+                warning: 'bg-yellow-600',
+                info: 'bg-blue-600'
+            };
+            
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-4 right-4 ${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-slide-up`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Auto-refresh availability every 30 seconds
+        setInterval(() => {
+            const lastUpdatedEl = document.getElementById('lastUpdated');
+            if (lastUpdatedEl && lastUpdatedEl.textContent !== 'Just now') {
+                refreshAvailability();
+            }
+        }, 30000);
+
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set dashboard as active by default
+            showSection('dashboard');
+            
+            // Initialize last updated time
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            const lastUpdatedEl = document.getElementById('lastUpdated');
+            if (lastUpdatedEl) {
+                lastUpdatedEl.textContent = timeStr;
+            }
+        });
+    </script>
+    
+    <style>
+        @keyframes slide-up {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .animate-slide-up {
+            animation: slide-up 0.3s ease-out;
+        }
+    </style>
+</body>
+</html>

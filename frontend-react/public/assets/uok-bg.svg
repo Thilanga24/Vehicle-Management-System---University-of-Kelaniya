@@ -1,0 +1,69 @@
+<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="skyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#87CEEB;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#E0F6FF;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="buildingGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#8B4513;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#A0522D;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Sky Background -->
+  <rect width="800" height="400" fill="url(#skyGradient)"/>
+  
+  <!-- Ground -->
+  <rect x="0" y="400" width="800" height="200" fill="#228B22"/>
+  
+  <!-- Main Building -->
+  <rect x="200" y="200" width="400" height="200" fill="url(#buildingGradient)"/>
+  
+  <!-- Building Details -->
+  <rect x="220" y="220" width="60" height="80" fill="#654321"/>
+  <rect x="300" y="220" width="60" height="80" fill="#654321"/>
+  <rect x="380" y="220" width="60" height="80" fill="#654321"/>
+  <rect x="460" y="220" width="60" height="80" fill="#654321"/>
+  <rect x="540" y="220" width="60" height="80" fill="#654321"/>
+  
+  <!-- Windows -->
+  <rect x="230" y="230" width="40" height="30" fill="#87CEEB"/>
+  <rect x="310" y="230" width="40" height="30" fill="#87CEEB"/>
+  <rect x="390" y="230" width="40" height="30" fill="#87CEEB"/>
+  <rect x="470" y="230" width="40" height="30" fill="#87CEEB"/>
+  <rect x="550" y="230" width="40" height="30" fill="#87CEEB"/>
+  
+  <rect x="230" y="270" width="40" height="30" fill="#87CEEB"/>
+  <rect x="310" y="270" width="40" height="30" fill="#87CEEB"/>
+  <rect x="390" y="270" width="40" height="30" fill="#87CEEB"/>
+  <rect x="470" y="270" width="40" height="30" fill="#87CEEB"/>
+  <rect x="550" y="270" width="40" height="30" fill="#87CEEB"/>
+  
+  <!-- Central Entrance -->
+  <rect x="370" y="320" width="60" height="80" fill="#8B4513"/>
+  <rect x="380" y="330" width="40" height="70" fill="#654321"/>
+  
+  <!-- Roof -->
+  <polygon points="180,200 400,120 620,200" fill="#8B0000"/>
+  
+  <!-- Trees -->
+  <circle cx="100" cy="350" r="50" fill="#006400"/>
+  <rect x="95" y="350" width="10" height="50" fill="#8B4513"/>
+  
+  <circle cx="700" cy="350" r="50" fill="#006400"/>
+  <rect x="695" y="350" width="10" height="50" fill="#8B4513"/>
+  
+  <!-- University Name -->
+  <text x="400" y="480" text-anchor="middle" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#000080">
+    University of Kelaniya
+  </text>
+  
+  <text x="400" y="520" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" fill="#006400">
+    Est. 1959
+  </text>
+  
+  <!-- Decorative Elements -->
+  <circle cx="50" cy="100" r="30" fill="#FFD700" opacity="0.7"/>
+  <circle cx="750" cy="80" r="25" fill="#FFD700" opacity="0.5"/>
+  
+</svg>

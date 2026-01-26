@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - UoK Vehicle Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-bg: #0f172a;
+            --secondary-bg: #1e293b;
+            --card-bg: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent-blue: #3b82f6;
+            --accent-indigo: #6366f1;
+        }
+        
+        body {
+            background: var(--primary-bg);
+            color: var(--text-primary);
+        }
+        
+        .signup-bg {
+            background: var(--primary-bg);
+        }
+        
+        .left-panel {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            background-image: 
+                radial-gradient(at 40% 20%, rgb(120, 119, 198) 0px, transparent 50%),
+                radial-gradient(at 80% 0%, rgb(255, 119, 198) 0px, transparent 50%),
+                radial-gradient(at 0% 50%, rgb(255, 0, 128) 0px, transparent 50%);
+        }
+        
+        .signup-card {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--card-bg) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .btn-primary {
+            background: var(--accent-blue);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        .input-field {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+        
+        .input-field:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .input-field::placeholder {
+            color: var(--text-secondary);
+        }
+        
+        .password-strength {
+            height: 4px;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+        
+        .info-section {
+            backdrop-filter: blur(10px);
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .left-panel {
+                min-height: 40vh;
+            }
+        }
+    </style>
+</head>
+<body class="signup-bg min-h-screen">
+    
+    <div class="min-h-screen flex">
+        <!-- Left Panel - University Information -->
+        <div class="left-panel hidden lg:flex lg:w-1/2 flex-col justify-center p-12 text-white relative overflow-hidden">
+            <!-- Decorative Elements -->
+            <div class="absolute inset-0 opacity-10">
+                <div class="absolute top-10 left-10 w-32 h-32 bg-white rounded-full flex items-center justify-center">
+                    <div class="w-20 h-20 flex items-center justify-center">
+                        <!-- University Logo -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="absolute bottom-20 right-10 w-24 h-24 bg-white rounded-full"></div>
+                <div class="absolute top-1/2 left-1/3 w-16 h-16 bg-white rounded-full"></div>
+            </div>
+            
+            <div class="max-w-md relative z-10">
+                <!-- University Logo and Title -->
+                <div class="mb-8">
+                    <div class="bg-white/20 backdrop-blur-sm rounded-full w-16 h-16 mb-6 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-6m-2-5v5m2 0v-5a2 2 0 00-2-2h-2a2 2 0 00-2 2v5" />
+                        </svg>
+                    </div>
+                    <h1 class="text-4xl font-bold mb-4">University of Kelaniya</h1>
+                    <p class="text-xl text-white/90 mb-2">Vehicle Management System</p>
+                    <p class="text-lg text-white/80">Transportation Division</p>
+                </div>
+
+                <!-- University Information -->
+                <div class="info-section rounded-xl p-6 mb-6">
+                    <h3 class="text-xl font-semibold mb-4">About Our Transportation Division</h3>
+                    <div class="space-y-3 text-white/90">
+                        <div class="flex items-start space-x-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mt-0.5 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <div>
+                                <p class="font-medium">Location</p>
+                                <p class="text-sm text-white/80">General Administration Office<br>2nd Floor, Main Building</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start space-x-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mt-0.5 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <div>
+                                <p class="font-medium">Operating Hours</p>
+                                <p class="text-sm text-white/80">Monday - Friday<br>7:00 AM - 6:00 PM</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mt-0.5 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                            </svg>
+                            <div>
+                                <p class="font-medium">Contact Information</p>
+                                <p class="text-sm text-white/80">Registrar: +94 11 293 5151<br>Emergency: +94 11 293 5000</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mt-0.5 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+                            </svg>
+                            <div>
+                                <p class="font-medium">Fleet Information</p>
+                                <p class="text-sm text-white/80">12 Vehicles Available<br>Cars • Vans • Buses</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Services -->
+                <div class="info-section rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-3">Our Services</h3>
+                    <ul class="space-y-2 text-sm text-white/90">
+                        <li class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-white/60 rounded-full"></div>
+                            <span>Academic field visits and educational tours</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-white/60 rounded-full"></div>
+                            <span>Official university business and conferences</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-white/60 rounded-full"></div>
+                            <span>Research activities and collaborative visits</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-white/60 rounded-full"></div>
+                            <span>Administrative and ceremonial functions</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Established -->
+                <div class="mt-8 text-center">
+                    <p class="text-white/80 text-sm">Established 1959</p>
+                    <p class="text-white/60 text-xs mt-1">Dalugama, Kelaniya 11600, Sri Lanka</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel - Signup Form -->
+        <div class="w-full lg:w-1/2 flex items-center justify-center p-8">
+            <div class="w-full max-w-md">
+                <!-- Mobile Header (shown only on small screens) -->
+                <!-- Sign Up Form -->
+                <div class="signup-card rounded-2xl card-shadow p-8">
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl font-bold text-white">Create Account</h2>
+                        <p class="text-gray-300 mt-2">Join the University Transportation System</p>
+                    </div>
+
+                    <form id="signupForm" class="space-y-6">
+                        <!-- Personal Information -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- First Name -->
+                            <div>
+                                <label for="firstName" class="block text-sm font-medium text-gray-300 mb-2">
+                                    First Name
+                                </label>
+                                <input type="text" id="firstName" name="firstName" required
+                                    class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none focus:ring-2 transition duration-200"
+                                    placeholder="Enter your first name">
+                            </div>
+
+                            <!-- Last Name -->
+                            <div>
+                                <label for="lastName" class="block text-sm font-medium text-gray-300 mb-2">
+                                    Last Name
+                                </label>
+                                <input type="text" id="lastName" name="lastName" required
+                                    class="input-field block w-full px-3 py-3 rounded-lg focus:outline-none focus:ring-2 transition duration-200"
+                                    placeholder="Enter your last name">
+                            </div>
+                        </div>
+
+                        <!-- Email -->
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-300 mb-2">
+                                University Email Address
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+                                    </svg>
+                                </div>
+                                <input type="email" id="email" name="email" required
+                                    class="input-focus block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 transition duration-200"
+                                    placeholder="your.name@kln.ac.lk">
+                            </div>
+                        </div>
+
+                        <!-- Role and Department -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Role -->
+                            <div>
+                                <label for="role" class="block text-sm font-medium text-gray-700 mb-2">
+                                    Role
+                                </label>
+                                <select id="role" name="role" required onchange="handleRoleChange()"
+                                    class="input-focus block w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 transition duration-200">
+                                    <option value="">Select your role</option>
+                                    <option value="lecturer">Lecturer</option>
+                                    <option value="hod">Head of Department</option>
+                                    <option value="dean">Dean</option>
+                                    <option value="sar">Senior Assistant Registrar</option>
+                                    <option value="registrar">Registrar</option>
+                                    <option value="driver">Driver</option>
+                                </select>
+                            </div>
+
+                            <!-- Department/Faculty -->
+                            <div id="departmentField">
+                                <label for="department" class="block text-sm font-medium text-gray-700 mb-2">
+                                    Department
+                                </label>
+                                <select id="department" name="department" required
+                                    class="input-focus block w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 transition duration-200">
+                                    <option value="">Select department</option>
+                                    <option value="computer-science">Computer Science</option>
+                                    <option value="mathematics">Mathematics</option>
+                                    <option value="physics">Physics</option>
+                                    <option value="chemistry">Chemistry</option>
+                                    <option value="biology">Biology</option>
+                                    <option value="english">English</option>
+                                    <option value="sinhala">Sinhala</option>
+                                    <option value="history">History</option>
+                                    <option value="geography">Geography</option>
+                                    <option value="economics">Economics</option>
+                                    <option value="political-science">Political Science</option>
+                                    <option value="sociology">Sociology</option>
+                                </select>
+                            </div>
+
+                            <div id="facultyField" class="hidden">
+                                <label for="faculty" class="block text-sm font-medium text-gray-700 mb-2">
+                                    Faculty
+                                </label>
+                                <select id="faculty" name="faculty"
+                                    class="input-focus block w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 transition duration-200">
+                                    <option value="">Select faculty</option>
+                                    <option value="science">Faculty of Science</option>
+                                    <option value="humanities">Faculty of Humanities</option>
+                                    <option value="social-sciences">Faculty of Social Sciences</option>
+                                    <option value="commerce">Faculty of Commerce & Management Studies</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Contact Information -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Phone Number -->
+                    <div>
+                        <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">
+                            Phone Number
+                        </label>
+                        <input type="tel" id="phone" name="phone" required
+                            class="input-focus block w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 transition duration-200"
+                            placeholder="+94 77 XXX XXXX">
+                    </div>
+
+                    <!-- Employee ID -->
+                        <div>
+                            <label for="employeeId" class="block text-sm font-medium text-gray-700 mb-2">
+                                Employee/Staff ID
+                            </label>
+                            <input type="text" id="employeeId" name="employeeId" required
+                                class="input-focus block w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 transition duration-200"
+                                placeholder="UOK/XXX/XXXX">
+                            <p class="text-xs text-gray-500 mt-1">Contact HR Department (+94 11 293 5451) if you don't have your employee ID</p>
+                        </div>
+                        </div>
+
+                        <!-- Additional Information for Transportation -->
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                            <h3 class="text-sm font-semibold text-blue-800 mb-2">Transportation Division Guidelines</h3>
+                            <div class="text-xs text-blue-700 space-y-1">
+                                <p>• All vehicle reservations require departmental approval</p>
+                                <p>• Advance booking required (minimum 48 hours for local trips, 1 week for outstation)</p>
+                                <p>• Maximum capacity: Cars (4), Vans (15), Buses (30)</p>
+                                <p>• Fuel and driver allowances are handled by the Administration</p>
+                                <p>• Emergency transportation: Contact Security (+94 11 293 5000)</p>
+                            </div>
+                        </div>
+
+                        <!-- Password -->
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+                                Password
+                            </label>
+                            <div class="relative">
+                                <input type="password" id="password" name="password" required
+                                    class="input-focus block w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 transition duration-200"
+                                    placeholder="Create a strong password"
+                                    oninput="checkPasswordStrength()">
+                                <button type="button" onclick="togglePassword('password')" class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 hover:text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <!-- Password Strength Indicator -->
+                            <div class="mt-2">
+                                <div class="password-strength bg-gray-200" id="passwordStrength"></div>
+                                <p class="text-xs text-gray-600 mt-1" id="passwordText">Password strength: Weak</p>
+                            </div>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div>
+                            <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-2">
+                                Confirm Password
+                            </label>
+                            <div class="relative">
+                                <input type="password" id="confirmPassword" name="confirmPassword" required
+                                    class="input-focus block w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 transition duration-200"
+                                    placeholder="Confirm your password"
+                                    oninput="checkPasswordMatch()">
+                                <button type="button" onclick="togglePassword('confirmPassword')" class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 hover:text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <p class="text-xs mt-1" id="passwordMatchText"></p>
+                        </div>
+
+                        <!-- Terms and Conditions -->
+                        <div class="flex items-start">
+                            <div class="flex items-center h-5">
+                                <input id="terms" name="terms" type="checkbox" required
+                                    class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                            </div>
+                            <div class="ml-3 text-sm">
+                                <label for="terms" class="text-gray-700">
+                                    I agree to the <a href="#" class="text-indigo-600 hover:text-indigo-500">University Transportation Policy</a>, 
+                                    <a href="#" class="text-indigo-600 hover:text-indigo-500">Terms of Service</a> 
+                                    and <a href="#" class="text-indigo-600 hover:text-indigo-500">Privacy Policy</a>. 
+                                    I understand that misuse of university vehicles may result in disciplinary action.
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" 
+                            class="btn-hover w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-200">
+                            <svg id="signupSpinner" class="hidden animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span id="signupText">Create Account</span>
+                        </button>
+                    </form>
+
+                    <!-- Divider -->
+                    <div class="mt-6">
+                        <div class="relative">
+                            <div class="absolute inset-0 flex items-center">
+                                <div class="w-full border-t border-gray-300"></div>
+                            </div>
+                            <div class="relative flex justify-center text-sm">
+                                <span class="px-2 bg-white text-gray-500">Already have an account?</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sign In Link -->
+                    <div class="mt-6 text-center">
+                        <a href="login.html" class="font-medium text-indigo-600 hover:text-indigo-500 transition duration-200">
+                            Sign in to your account
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Handle role change to show/hide appropriate fields
+        function handleRoleChange() {
+            const role = document.getElementById('role').value;
+            const departmentField = document.getElementById('departmentField');
+            const facultyField = document.getElementById('facultyField');
+            const department = document.getElementById('department');
+            const faculty = document.getElementById('faculty');
+
+            if (role === 'dean') {
+                departmentField.classList.add('hidden');
+                facultyField.classList.remove('hidden');
+                department.required = false;
+                faculty.required = true;
+            } else if (role === 'sar' || role === 'registrar') {
+                departmentField.classList.add('hidden');
+                facultyField.classList.add('hidden');
+                department.required = false;
+                faculty.required = false;
+            } else {
+                departmentField.classList.remove('hidden');
+                facultyField.classList.add('hidden');
+                department.required = true;
+                faculty.required = false;
+            }
+        }
+
+        // Toggle password visibility
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            if (field.type === 'password') {
+                field.type = 'text';
+            } else {
+                field.type = 'password';
+            }
+        }
+
+        // Check password strength
+        function checkPasswordStrength() {
+            const password = document.getElementById('password').value;
+            const strengthBar = document.getElementById('passwordStrength');
+            const strengthText = document.getElementById('passwordText');
+            
+            let strength = 0;
+            let strengthLabel = 'Weak';
+            let color = 'bg-red-500';
+            
+            if (password.length >= 8) strength++;
+            if (password.match(/[a-z]/)) strength++;
+            if (password.match(/[A-Z]/)) strength++;
+            if (password.match(/[0-9]/)) strength++;
+            if (password.match(/[^a-zA-Z0-9]/)) strength++;
+            
+            if (strength >= 4) {
+                strengthLabel = 'Strong';
+                color = 'bg-green-500';
+            } else if (strength >= 2) {
+                strengthLabel = 'Medium';
+                color = 'bg-yellow-500';
+            }
+            
+            strengthBar.className = `password-strength ${color}`;
+            strengthBar.style.width = `${(strength / 5) * 100}%`;
+            strengthText.textContent = `Password strength: ${strengthLabel}`;
+        }
+
+        // Check password match
+        function checkPasswordMatch() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const matchText = document.getElementById('passwordMatchText');
+            
+            if (confirmPassword === '') {
+                matchText.textContent = '';
+                return;
+            }
+            
+            if (password === confirmPassword) {
+                matchText.textContent = '✓ Passwords match';
+                matchText.className = 'text-xs mt-1 text-green-600';
+            } else {
+                matchText.textContent = '✗ Passwords do not match';
+                matchText.className = 'text-xs mt-1 text-red-600';
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                alert('Passwords do not match!');
+                return;
+            }
+            
+            const spinner = document.getElementById('signupSpinner');
+            const text = document.getElementById('signupText');
+            
+            // Show loading state
+            spinner.classList.remove('hidden');
+            text.textContent = 'Creating account...';
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Hide loading state
+                spinner.classList.add('hidden');
+                text.textContent = 'Create Account';
+                
+                alert('Account created successfully! Please check your email for verification.');
+                window.location.href = 'login.html';
+            }, 2000);
+        });
+
+        // Auto-focus first name field on page load
+        window.addEventListener('load', function() {
+            document.getElementById('firstName').focus();
+        });
+    </script>
+</body>
+</html>
