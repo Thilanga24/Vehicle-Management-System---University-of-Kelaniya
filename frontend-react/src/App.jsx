@@ -1,18 +1,27 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import LegacyPage from './components/LegacyPage.jsx'
+import Login from './pages/Login.jsx'
+import Signup from './pages/Signup.jsx'
+import AdminDashboard from './pages/AdminDashboard.jsx'
 
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/login" replace />} />
 
-      {/* Aliases: if any legacy script/link navigates to *.html, redirect to the React route */}
+      {/* React Routes */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+      <Route path="/admin-dashboard" element={<AdminDashboard />} />
+
+      {/* Aliases for legacy HTML links */}
       <Route path="/login.html" element={<Navigate to="/login" replace />} />
       <Route path="/signup.html" element={<Navigate to="/signup" replace />} />
+      <Route path="/admin-dashboard.html" element={<Navigate to="/admin-dashboard" replace />} />
+
+      {/* Keeping legacy wrappers for pages not yet migrated */}
       <Route path="/portal.html" element={<Navigate to="/portal" replace />} />
       <Route path="/dashbord.html" element={<Navigate to="/dashbord" replace />} />
-
-      <Route path="/admin-dashboard.html" element={<Navigate to="/admin-dashboard" replace />} />
       <Route path="/hod-dashboard.html" element={<Navigate to="/hod-dashboard" replace />} />
       <Route path="/dean-dashboard.html" element={<Navigate to="/dean-dashboard" replace />} />
       <Route path="/sar-dashboard.html" element={<Navigate to="/sar-dashboard" replace />} />
@@ -28,13 +37,9 @@ export default function App() {
       <Route path="/notifications-center.html" element={<Navigate to="/notifications-center" replace />} />
       <Route path="/reports-analytics.html" element={<Navigate to="/reports-analytics" replace />} />
 
-      <Route path="/login" element={<LegacyPage legacyFile="login.html" title="Login - UoK Vehicle Management System" />} />
-      <Route path="/signup" element={<LegacyPage legacyFile="signup.html" title="Sign Up - UoK Vehicle Management System" />} />
-
+      {/* Legacy Pages */}
       <Route path="/portal" element={<LegacyPage legacyFile="portal.html" title="Vehicle Management System — Portal" />} />
       <Route path="/dashbord" element={<LegacyPage legacyFile="dashbord.html" title="Dashboard" />} />
-
-      <Route path="/admin-dashboard" element={<LegacyPage legacyFile="admin-dashboard.html" title="Admin Dashboard" />} />
       <Route path="/dean-dashboard" element={<LegacyPage legacyFile="dean-dashboard.html" title="Dean Dashboard" />} />
       <Route path="/hod-dashboard" element={<LegacyPage legacyFile="hod-dashboard.html" title="HOD Dashboard" />} />
       <Route path="/lecturer-dashboard" element={<LegacyPage legacyFile="lecturer-dashboard-new.html" title="Lecturer Dashboard" />} />
